@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>遊びマッチ MVP | U23 AIチャンピオンシップ 2027</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --danger: #dc2626;
+      --success: #059669;
+      --warn: #d97706;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 96px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { font-weight: 800; font-size: 16px; color: var(--primary); }
+    .sub-badge { font-size: 11px; background: var(--surface-2); color: var(--primary); padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .container { max-width: 960px; margin: 18px auto; padding: 0 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    h1, h2, h3 { margin: 0 0 8px; }
+    h2 { font-size: 17px; }
+    h3 { font-size: 14px; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    button, select, input[type="email"], input[type="password"], input[type="date"], input[type="number"], textarea {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--text);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      transition: 0.15s ease;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.secondary:hover { background: #cbd5e1; }
+    button.ghost { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); }
+    button.small { padding: 5px 10px; font-size: 12px; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 14px;
+      padding-bottom: 4px;
+    }
+    .tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.selected { background: var(--surface-2); border-color: var(--primary); color: var(--primary); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .pill.ok { background: #d1fae5; color: #065f46; }
+    .pill.warn { background: #fef3c7; color: #92400e; }
+    .notice {
+      background: #eef2ff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .alert-err {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .chat-box {
+      max-height: 240px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg { max-width: 80%; padding: 8px 12px; border-radius: 12px; font-size: 13px; }
+    .msg.me { align-self: flex-end; background: var(--primary); color: #fff; }
+    .msg.other { align-self: flex-start; background: #e2e8f0; color: var(--text); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .a2hs-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    .a2hs-bar.show { display: flex; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    .kpi { font-size: 22px; font-weight: 800; color: var(--primary); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="row">
+        <span class="brand">遊びマッチ</span>
+        <span class="sub-badge">U23 AI 2027 MVP</span>
+      </div>
+      <div class="row">
+        <label class="muted" for="accountSwitcher">表示中アカウント（検証用）:</label>
+        <select id="accountSwitcher"></select>
+        <button class="ghost small" id="openAuthBtn">マジックリンク</button>
+        <button class="secondary small" id="openSettingsBtn">検証設定</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="home">ホーム・仮マッチ</button>
+      <button class="tab" data-tab="friends">友達・相手選択(F03b)</button>
+      <button class="tab" data-tab="matches">正式マッチ・AI提案</button>
+      <button class="tab" data-tab="history">履歴・検証集計</button>
+      <button class="tab" data-tab="debug">DB監査(期限切れ/パス)</button>
+    </div>
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>空き日時＆温度感の登録 (F02/F03)</h2>
+          <p class="muted">1〜2タップで登録。非公開の温度感はAIプラン調整にのみ使われ、相手には一切表示されません。</p>
+          <div class="row" style="margin-bottom:10px;">
+            <input type="date" id="slotDate" />
+            <select id="timeBand">
+              <option value="morning">午前</option>
+              <option value="afternoon" selected>午後</option>
+              <option value="evening">夕方</option>
+              <option value="night">夜</option>
+            </select>
+          </div>
+          <h3>公開する温度感（任意）</h3>
+          <div class="row" id="publicMoodChips" style="margin-bottom:10px;"></div>
+          <h3>非公開の温度感（AIのみ・任意）</h3>
+          <div class="row" id="privateMoodChips" style="margin-bottom:12px;"></div>
+          <div class="row">
+            <button id="saveAvailBtn">空き日時を保存＆判定</button>
+            <button class="secondary" id="runMatchBtn">今すぐ判定・期限切れ更新</button>
+          </div>
+          <div id="availMsg" class="muted" style="margin-top:8px;"></div>
+          <div id="myAvailList" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>アプリ内通知 (F05/F08)</h2>
+          <div id="notificationsList"></div>
+          <h2 style="margin-top:16px;">匿名・仮マッチ（3日以内）</h2>
+          <p class="muted">誰かと日時が重なりました。パスしても相手に伝わりません。</p>
+          <div id="tentativeList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FRIENDS -->
+    <section id="tab-friends" class="tab-panel" style="display:none;">
+      <div class="card">
+        <h2>友達招待リンク (F01)</h2>
+        <p class="muted">招待リンクを共有して友達リストに追加します（デモ用にワンクリック追加ボタンも用意）。</p>
+        <div class="row">
+          <input type="text" id="inviteLinkInput" readonly style="flex:1; min-width:220px;" />
+          <button class="secondary" id="copyInviteBtn">コピー</button>
+        </div>
+        <div class="row" id="quickInviteButtons" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>遊びたい相手の選択（任意・完全非公開）</h2>
+        <p class="muted" id="preferredRuleText"></p>
+        <div class="row" id="preferredList" style="margin-bottom:12px;"></div>
+        <button id="savePreferredBtn">選択を保存</button>
+        <div id="preferredMsg" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MATCHES & AI -->
+    <section id="tab-matches" class="tab-panel" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <h2>正式マッチ一覧</h2>
+          <div id="confirmedList"></div>
+        </div>
+        <div class="card">
+          <h2>やりたいこと選択 (F09) & AIプラン提案 (F10)</h2>
+          <div id="selectedMatchHeader" class="muted">正式マッチを選択してください。</div>
+          <div id="aiWorkspace" style="display:none; margin-top:10px;">
+            <h3>やりたいことタグ</h3>
+            <div class="row" id="activityChips" style="margin-bottom:10px;"></div>
+            <button id="generateAiPlanBtn">AIで1プランを提案</button>
+            <div id="aiPlanBox" style="margin-top:12px;"></div>
+            <h3 style="margin-top:16px;">マッチングチャット (F11)</h3>
+            <div class="row" id="presetMsgButtons" style="margin-bottom:8px;"></div>
+            <div class="chat-box" id="chatBox"></div>
+            <div class="row" style="margin-top:8px;">
+              <input type="text" id="chatInput" placeholder="メッセージを入力..." style="flex:1;" />
+              <button id="sendChatBtn">送信</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORY -->
+    <section id="tab-history" class="tab-panel" style="display:none;">
+      <div class="card">
+        <h2>検証記録用サマリー (F12)</h2>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div><div class="muted">正式マッチ成立数</div><div class="kpi" id="kpiConfirmed">0</div></div>
+          <div><div class="muted">AIプラン生成済み</div><div class="kpi" id="kpiPlans">0</div></div>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DEBUG / AUDIT -->
+    <section id="tab-debug" class="tab-panel" style="display:none;">
+      <div class="card">
+        <h2>DB監査（期限切れ・パス記録の確認用）</h2>
+        <p class="muted">※本番UIには表示しない内部レコードです。「片方だけ乗っかる→期限切れ」がDBに記録され、UIでは静かに消えていることを確認できます。</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>ペア</th><th>日時</th><th>status</th><th>respA</th><th>respB</th><th>expiresAt</th></tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ホーム画面追加 強く推奨バナー -->
+  <div class="a2hs-bar" id="a2hsBar">
+    <div style="font-size:12px;">
+      <strong>ホーム画面に追加を強くおすすめ！</strong><br/>
+      Safari：共有(□↑) →「ホーム画面に追加」で通知を見逃さず開けます。
+    </div>
+    <div class="row">
+      <button class="small" id="openA2hsModalBtn">手順</button>
+      <button class="secondary small" id="dismissA2hsBtn">閉じる</button>
+    </div>
+  </div>
+
+  <!-- A2HS Modal -->
+  <div class="modal-backdrop" id="a2hsModal">
+    <div class="modal">
+      <h2>ホーム画面に追加する手順</h2>
+      <ol style="font-size:14px; padding-left:20px;">
+        <li>iPhone Safari下部の<strong>共有ボタン（□に↑）</strong>をタップ</li>
+        <li><strong>「ホーム画面に追加」</strong>を選択</li>
+        <li>右上の<strong>「追加」</strong>をタップ</li>
+      </ol>
+      <button id="closeA2hsModalBtn">わかった</button>
+    </div>
+  </div>
+
+  <!-- Magic Link Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h2>メール認証／マジックリンク (F01)</h2>
+      <p class="muted">デモ用の擬似マジックリンクを発行します（登録済みまたは新規メールで切替可能）。</p>
+      <input type="email" id="magicEmailInput" placeholder="you@example.com" style="width:100%; margin-bottom:10px;" />
+      <div class="row">
+        <button id="sendMagicBtn">マジックリンクを送る</button>
+        <button class="secondary" id="closeAuthBtn">閉じる</button>
+      </div>
+      <div id="magicResult" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>検証用設定</h2>
+      <label class="muted" style="display:block; margin-bottom:4px;">仮マッチ有効期限（時間・例: 0.02で約72秒）</label>
+      <input type="number" step="0.01" id="expiryHoursInput" style="width:100%; margin-bottom:10px;" />
+      <label class="muted" style="display:block; margin-bottom:4px;">任意：OpenAI APIキー（未入力なら内蔵の擬似AIプラン生成を使用）</label>
+      <input type="password" id="openaiKeyInput" placeholder="sk-..." style="width:100%; margin-bottom:12px;" />
+      <div class="row">
+        <button id="saveSettingsBtn">保存</button>
+        <button class="secondary" id="resetDemoBtn">デモデータ初期化</button>
+        <button class="secondary" id="closeSettingsBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'asobi_match_mvp_v1';
+    const PUBLIC_MOODS = ['ゆったり', 'がっつり', 'サクッと'];
+    const PRIVATE_MOODS = ['金欠（非公開）', '疲れ気味（非公開）', 'ゆったり希望（非公開）'];
+    const ACTIVITY_TAGS = ['カフェ', 'スイーツ', 'カラオケ', '運動', 'ショッピング'];
+    const PRESET_MSGS = [
+      'マッチありがとう！このプランどうかな？',
+      '集合場所どこにする？',
+      '少し時間ズラせるかな？',
+      'ごめん、急用で行けなくなっちゃった！'
+    ];
+    const TIME_LABELS = { morning: '午前', afternoon: '午後', evening: '夕方', night: '夜' };
+
+    function defaultState() {
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      return {
+        currentUserId: 'u1',
+        expiryHours: 72,
+        cooldownDays: 14,
+        openaiKey: '',
+        a2hsDismissed: false,
+        users: [
+          { id: 'u1', name: 'あおい', email: 'aoi@example.com', emoji: '🦊', friends: ['u2', 'u3'] },
+          { id: 'u2', name: 'りく', email: 'riku@example.com', emoji: '🐻', friends: ['u1', 'u3'] },
+          { id: 'u3', name: 'みさき', email: 'misaki@example.com', emoji: '🐱', friends: ['u1', 'u2'] }
+        ],
+        availabilities: [
+          { id: 'a1', userId: 'u1', date: tomorrow, timeBand: 'afternoon', publicMood: ['ゆったり'], privateMood: ['金欠（非公開）'], activities: ['カフェ'] },
+          { id: 'a2', userId: 'u2', date: tomorrow, timeBand: 'afternoon', publicMood: ['がっつり'], privateMood: [], activities: ['ショッピング'] }
+        ],
+        preferredFriends: { u1: [], u2: [], u3: [] }, // userId -> array of targetIds
+        matches: [],
+        cooldowns: [],
+        notifications: [],
+        messages: {} // matchId -> [{ senderId, text, createdAt }]
+      };
+    }
+
+    let state = loadState();
+    let selectedMatchId = null;
+    let draftPublicMood = [];
+    let draftPrivateMood = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return initSeed(defaultState());
+        return JSON.parse(raw);
+      } catch {
+        return initSeed(defaultState());
+      }
+    }
+
+    function initSeed(s) {
+      saveState(s);
+      runMatchingEngine(true);
+      return s;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getUser(id) {
+      return state.users.find(u => u.id === id);
+    }
+
+    function getMinPreferredCount(friendCount) {
+      if (friendCount <= 0) return 0;
+      return Math.ceil(friendCount / 2); // 切り上げ
+    }
+
+    function expireMatches() {
+      const now = Date.now();
+      state.matches.forEach(m => {
+        if (m.status === 'tentative' && new Date(m.expiresAt).getTime() < now) {
+          m.status = 'expired'; // DBには記録、UIでは静かに非表示
+        }
+      });
+    }
+
+    function isMutuallyAllowed(userA, userB) {
+      const prefA = state.preferredFriends[userA] || [];
+      const prefB = state.preferredFriends[userB] || [];
+      const okA = prefA.length === 0 || prefA.includes(userB);
+      const okB = prefB.length === 0 || prefB.includes(userA);
+      return okA && okB;
+    }
+
+    function runMatchingEngine(silent = false) {
+      expireMatches();
+      const now = Date.now();
+      const expiresAt = new Date(now + state.expiryHours * 3600 * 1000).toISOString();
+
+      // スロットごとにグループ化
+      const slots = {};
+      for (const a of state.availabilities) {
+        const key = `${a.date}__${a.timeBand}`;
+        slots[key] = slots[key] || [];
+        if (!slots[key].includes(a.userId)) slots[key].push(a.userId);
+      }
+
+      let created = 0;
+      for (const [key, users] of Object.entries(slots)) {
+        const [date, timeBand] = key.split('__');
+        for (let i = 0; i < users.length; i++) {
+          for (let j = i + 1; j < users.length; j++) {
+            const [uA, uB] = [users[i], users[j]].sort();
+            const userA = getUser(uA);
+            if (!userA || !userA.friends.includes(uB)) continue;
+            if (!isMutuallyAllowed(uA, uB)) continue;
+
+            const inCooldown = state.cooldowns.some(
+              c => c.pairKey === `${uA}:${uB}:${date}:${timeBand}` && new Date(c.until).getTime() > now
+            );
+            if (inCooldown) continue;
+
+            const exists = state.matches.some(
+              m => m.userA === uA && m.userB === uB && m.date === date && m.timeBand === timeBand &&
+                   (m.status === 'tentative' || m.status === 'confirmed')
+            );
+            if (exists) continue;
+
+            const match = {
+              id: 'm_' + Math.random().toString(36).slice(2, 9),
+              userA: uA,
+              userB: uB,
+              date,
+              timeBand,
+              status: 'tentative',
+              responseA: 'pending',
+              responseB: 'pending',
+              expiresAt,
+              aiPlan: null,
+              createdAt: new Date().toISOString()
+            };
+            state.matches.push(match);
+            created++;
+
+            // 匿名通知（名前・温度感は出さない）
+            [uA, uB].forEach(uid => {
+              state.notifications.unshift({
+                id: 'n_' + Math.random().toString(36).slice(2, 9),
+                userId: uid,
+                matchId: match.id,
+                message: `誰かと日時が重なりました（${date} ${TIME_LABELS[timeBand]}）`,
+                createdAt: new Date().toISOString()
+              });
+            });
+          }
+        }
+      }
+      saveState();
+      if (!silent) renderAll();
+      return created;
+    }
+
+    function respondMatch(matchId, action) {
+      const me = state.currentUserId;
+      const m = state.matches.find(x => x.id === matchId);
+      if (!m || m.status !== 'tentative') return;
+
+      const isA = m.userA === me;
+      if (action === 'pass') {
+        if (isA) m.responseA = 'pass'; else m.responseB = 'pass';
+        m.status = 'passed'; // パスは相手に非通知
+        state.cooldowns.push({
+          pairKey: `${m.userA}:${m.userB}:${m.date}:${m.timeBand}`,
+          until: new Date(Date.now() + state.cooldownDays * 86400 * 1000).toISOString()
+        });
+      } else {
+        if (isA) m.responseA = 'accept'; else m.responseB = 'accept';
+        if (m.responseA === 'accept' && m.responseB === 'accept') {
+          m.status = 'confirmed';
+          selectedMatchId = m.id;
+          [m.userA, m.userB].forEach(uid => {
+            state.notifications.unshift({
+              id: 'n_' + Math.random().toString(36).slice(2, 9),
+              userId: uid,
+              matchId: m.id,
+              message: `正式マッチ成立！${m.date} ${TIME_LABELS[m.timeBand]}の相手を確認できます`,
+              createdAt: new Date().toISOString()
+            });
+          });
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    async function generateAiPlan(match) {
+      const avA = state.availabilities.find(a => a.userId === match.userA && a.date === match.date && a.timeBand === match.timeBand);
+      const avB = state.availabilities.find(a => a.userId === match.userB && a.date === match.date && a.timeBand === match.timeBand);
+      const tags = Array.from(new Set([...(avA?.activities || []), ...(avB?.activities || [])]));
+      const allPriv = [...(avA?.privateMood || []), ...(avB?.privateMood || [])];
+      const allPub = [...(avA?.publicMood || []), ...(avB?.publicMood || [])];
+
+      if (state.openaiKey) {
+        try {
+          const res = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${state.openaiKey}`
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
+              response_format: { type: 'json_object' },
+              messages: [
+                {
+                  role: 'system',
+                  content: '仲の良い友達2人の1プランをJSONで提案。非公開の理由（金欠・疲れ等）は出力に絶対書かない。キー: title, summary, budget, steps(配列), starter'
+                },
+                {
+                  role: 'user',
+                  content: JSON.stringify({ date: match.date, tags, publicMood: allPub, privateMoodForAdjustmentOnly: allPriv })
+                }
+              ]
+            })
+          });
+          const data = await res.json();
+          const parsed = JSON.parse(data.choices[0].message.content);
+          match.aiPlan = parsed;
+          saveState();
+          renderAll();
+          return;
+        } catch {
+          // フォールバックへ
+        }
+      }
+
+      const hasBudget = allPriv.some(x => x.includes('金欠'));
+      const hasTired = allPriv.some(x => x.includes('疲れ') || x.includes('ゆったり'));
+      const hasGap = allPub.includes('がっつり') && allPub.includes('ゆったり');
+
+      let title = `${tags[0] || 'お出かけ'}でちょうどいい90分`;
+      let budget = '1,000〜1,500円目安';
+      let summary = '無理のないペースで話せて、解散もしやすいバランス型プランです。';
+      let steps = ['駅近くの落ち着いた場所で合流', `${tags.join('・') || '気になるスポット'}を短時間で満喫`, '余力があればもう一杯だけ話して解散'];
+
+      if (hasBudget) {
+        budget = '0〜500円目安';
+        summary = 'お財布にやさしく気軽に楽しめるプランです。';
+        steps = ['公園や無料スポット周辺で合流', 'テイクアウトや軽食でまったり', '無理のないタイミングで解散'];
+      } else if (hasTired || hasGap) {
+        budget = '500〜1,200円目安';
+        summary = '移動や時間を抑えつつ、お互いのペースに合う中間プランです。';
+        steps = ['座って過ごせるカフェで合流', '近くのエリアを軽く散歩', '60〜90分を目安にサクッと解散'];
+      }
+
+      match.aiPlan = {
+        title,
+        summary,
+        budget,
+        steps,
+        starter: PRESET_MSGS[0]
+      };
+      saveState();
+      renderAll();
+    }
+
+    // ---- RENDER ----
+    function renderAll() {
+      expireMatches();
+      renderHeader();
+      renderHome();
+      renderFriends();
+      renderMatches();
+      renderHistory();
+      renderAudit();
+      renderA2hs();
+    }
+
+    function renderHeader() {
+      const sel = document.getElementById('accountSwitcher');
+      sel.innerHTML = state.users.map(u =>
+        `<option value="${u.id}" ${u.id === state.currentUserId ? 'selected' : ''}>${u.emoji} ${u.name} (${u.email})</option>`
+      ).join('');
+    }
+
+    function renderChips(containerId, items, selectedArr, onToggle) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(item => {
+        const active = selectedArr.includes(item);
+        return `<span class="chip ${active ? 'selected' : ''}" data-val="${item}">${item}</span>`;
+      }).join('');
+      el.querySelectorAll('.chip').forEach(chip => {
+        chip.onclick = () => onToggle(chip.dataset.val);
+      });
+    }
+
+    function renderHome() {
+      const me = state.currentUserId;
+      document.getElementById('slotDate').value =
+        document.getElementById('slotDate').value || new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+      renderChips('publicMoodChips', PUBLIC_MOODS, draftPublicMood, v => {
+        draftPublicMood = draftPublicMood.includes(v) ? draftPublicMood.filter(x => x !== v) : [...draftPublicMood, v];
+        renderHome();
+      });
+      renderChips('privateMoodChips', PRIVATE_MOODS, draftPrivateMood, v => {
+        draftPrivateMood = draftPrivateMood.includes(v) ? draftPrivateMood.filter(x => x !== v) : [...draftPrivateMood, v];
+        renderHome();
+      });
+
+      const myAvails = state.availabilities.filter(a => a.userId === me);
+      document.getElementById('myAvailList').innerHTML = myAvails.length
+        ? myAvails.map(a => `<div class="notice"><strong>${a.date}</strong>（${TIME_LABELS[a.timeBand]}） / 公開: ${a.publicMood.join(',') || 'なし'} / 非公開: ${a.privateMood.length}件設定済み</div>`).join('')
+        : '<p class="muted">まだ空き日時がありません。</p>';
+
+      const myNotifs = state.notifications.filter(n => n.userId === me).slice(0, 5);
+      document.getElementById('notificationsList').innerHTML = myNotifs.length
+        ? myNotifs.map(n => `<div class="notice">${n.message}</div>`).join('')
+        : '<p class="muted">通知はありません。</p>';
+
+      // 仮マッチ（期限切れ・パス・相手がパスしたものはUIに出さない）
+      const tentative = state.matches.filter(m => {
+        if (m.status !== 'tentative') return false;
+        if (m.userA !== me && m.userB !== me) return false;
+        const myResp = m.userA === me ? m.responseA : m.responseB;
+        return myResp === 'pending';
+      });
+
+      document.getElementById('tentativeList').innerHTML = tentative.length
+        ? tentative.map(m => {
+            const remMin = Math.max(0, Math.round((new Date(m.expiresAt).getTime() - Date.now()) / 60000));
+            return `
+              <div class="card" style="background:#f8fafc;">
+                <div class="row" style="justify-content:space-between;">
+                  <strong>匿名マッチ（相手は非公開）</strong>
+                  <span class="pill warn">残り約${remMin}分</span>
+                </div>
+                <p class="muted">${m.date}・${TIME_LABELS[m.timeBand]}</p>
+                <div class="row">
+                  <button class="success small" onclick="window.__respond('${m.id}','accept')">乗っかる</button>
+                  <button class="secondary small" onclick="window.__respond('${m.id}','pass')">今回はパス</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="muted">現在表示中の仮マッチはありません。</p>';
+    }
+
+    function renderFriends() {
+      const me = getUser(state.currentUserId);
+      document.getElementById('inviteLinkInput').value = `${location.origin}/?invite=${me.id}`;
+
+      const others = state.users.filter(u => u.id !== me.id && !me.friends.includes(u.id));
+      document.getElementById('quickInviteButtons').innerHTML = others.length
+        ? others.map(u => `<button class="ghost small" onclick="window.__addFriend('${u.id}')">+ ${u.emoji} ${u.name} を友達に追加</button>`).join('')
+        : '<span class="muted">全員と友達済みです。</span>';
+
+      const minReq = getMinPreferredCount(me.friends.length);
+      document.getElementById('preferredRuleText').textContent =
+        `任意・完全非公開。選ぶ場合は友達の半数以上（切り上げ：${minReq}人以上）が必要です。未選択なら全員対象。`;
+
+      const selected = state.preferredFriends[me.id] || [];
+      document.getElementById('preferredList').innerHTML = me.friends.map(fid => {
+        const f = getUser(fid);
+        const active = selected.includes(fid);
+        return `<span class="chip ${active ? 'selected' : ''}" onclick="window.__togglePref('${fid}')">${f.emoji} ${f.name}</span>`;
+      }).join('') || '<span class="muted">友達がいません。</span>';
+    }
+
+    function renderMatches() {
+      const me = state.currentUserId;
+      const confirmed = state.matches.filter(m => m.status === 'confirmed' && (m.userA === me || m.userB === me));
+      const el = document.getElementById('confirmedList');
+      el.innerHTML = confirmed.length
+        ? confirmed.map(m => {
+            const partner = getUser(m.userA === me ? m.userB : m.userA);
+            const active = m.id === selectedMatchId;
+            return `
+              <div class="card" style="cursor:pointer; border-color:${active ? 'var(--primary)' : 'var(--border)'};" onclick="window.__selectMatch('${m.id}')">
+                <strong>${partner.emoji} ${partner.name}</strong>
+                <span class="pill ok">正式マッチ</span>
+                <div class="muted">${m.date}・${TIME_LABELS[m.timeBand]}</div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="muted">まだ正式マッチはありません。</p>';
+
+      const match = confirmed.find(m => m.id === selectedMatchId) || confirmed[0] || null;
+      selectedMatchId = match ? match.id : null;
+
+      const ws = document.getElementById('aiWorkspace');
+      if (!match) {
+        ws.style.display = 'none';
+        document.getElementById('selectedMatchHeader').textContent = '正式マッチが成立すると、ここでAI提案とチャットが使えます。';
+        return;
+      }
+      ws.style.display = 'block';
+      const partner = getUser(match.userA === me ? match.userB : match.userA);
+      document.getElementById('selectedMatchHeader').innerHTML = `<strong>${partner.emoji} ${partner.name}</strong> とのプラン（${match.date}・${TIME_LABELS[match.timeBand]}）`;
+
+      const myAvail = state.availabilities.find(a => a.userId === me && a.date === match.date && a.timeBand === match.timeBand);
+      const myTags = myAvail?.activities || [];
+      renderChips('activityChips', ACTIVITY_TAGS, myTags, tag => {
+        if (!myAvail) return;
+        myAvail.activities = myTags.includes(tag) ? myTags.filter(t => t !== tag) : [...myTags, tag];
+        saveState();
+        renderMatches();
+      });
+
+      const planBox = document.getElementById('aiPlanBox');
+      if (match.aiPlan) {
+        planBox.innerHTML = `
+          <div class="notice">
+            <strong>${match.aiPlan.title}</strong> <span class="pill">${match.aiPlan.budget}</span>
+            <p style="margin:6px 0;">${match.aiPlan.summary}</p>
+            <ul style="margin:0; padding-left:18px;">${(match.aiPlan.steps || []).map(s => `<li>${s}</li>`).join('')}</ul>
+          </div>
+        `;
+      } else {
+        planBox.innerHTML = '<p class="muted">まだAIプランは生成されていません。</p>';
+      }
+
+      document.getElementById('presetMsgButtons').innerHTML = PRESET_MSGS.map(txt =>
+        `<button class="secondary small" onclick="window.__sendMsg('${txt.replace(/'/g, "\\'")}')">${txt}</button>`
+      ).join('');
+
+      const msgs = state.messages[match.id] || [];
+      document.getElementById('chatBox').innerHTML = msgs.map(msg =>
+        `<div class="msg ${msg.senderId === me ? 'me' : 'other'}">${msg.text}</div>`
+      ).join('') || '<div class="muted">定型文またはメッセージを送ってみましょう。</div>';
+    }
+
+    function renderHistory() {
+      const me = state.currentUserId;
+      const confirmed = state.matches.filter(m => m.status === 'confirmed' && (m.userA === me || m.userB === me));
+      document.getElementById('kpiConfirmed').textContent = confirmed.length;
+      document.getElementById('kpiPlans').textContent = confirmed.filter(m => !!m.aiPlan).length;
+
+      document.getElementById('historyList').innerHTML = confirmed.length
+        ? confirmed.map(m => {
+            const partner = getUser(m.userA === me ? m.userB : m.userA);
+            return `
+              <div class="row" style="justify-content:space-between; border-bottom:1px solid var(--border); padding:8px 0;">
+                <div>
+                  <strong>${partner.emoji} ${partner.name}</strong> — ${m.date} (${TIME_LABELS[m.timeBand]})
+                  <div class="muted">AI提案: ${m.aiPlan ? m.aiPlan.title : '未生成'}</div>
+                </div>
+                <button class="danger small" onclick="window.__deleteHistory('${m.id}')">削除</button>
+              </div>
+            `;
+          }).join('')
+        : '<p class="muted">履歴はありません。</p>';
+    }
+
+    function renderAudit() {
+      const tbody = document.getElementById('auditTableBody');
+      tbody.innerHTML = state.matches.map(m => {
+        const uA = getUser(m.userA)?.name || m.userA;
+        const uB = getUser(m.userB)?.name || m.userB;
+        return `<tr>
+          <td>${m.id}</td>
+          <td>${uA} × ${uB}</td>
+          <td>${m.date} ${TIME_LABELS[m.timeBand]}</td>
+          <td><span class="pill">${m.status}</span></td>
+          <td>${m.responseA}</td>
+          <td>${m.responseB}</td>
+          <td>${new Date(m.expiresAt).toLocaleTimeString()}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" class="muted">レコードなし</td></tr>';
+    }
+
+    function renderA2hs() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const bar = document.getElementById('a2hsBar');
+      if (!isStandalone && !state.a2hsDismissed) bar.classList.add('show');
+      else bar.classList.remove('show');
+    }
+
+    // ---- EVENTS ----
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+        document.getElementById('tab-' + btn.dataset.tab).style.display = 'block';
+        renderAll();
+      };
+    });
+
+    document.getElementById('accountSwitcher').onchange = e => {
+      state.currentUserId = e.target.value;
+      selectedMatchId = null;
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById('saveAvailBtn').onclick = () => {
+      const date = document.getElementById('slotDate').value;
+      const timeBand = document.getElementById('timeBand').value;
+      if (!date) return;
+      const me = state.currentUserId;
+      const existing = state.availabilities.find(a => a.userId === me && a.date === date && a.timeBand === timeBand);
+      if (existing) {
+        existing.publicMood = [...draftPublicMood];
+        existing.privateMood = [...draftPrivateMood];
+      } else {
+        state.availabilities.push({
+          id: 'a_' + Math.random().toString(36).slice(2, 9),
+          userId: me,
+          date,
+          timeBand,
+          publicMood: [...draftPublicMood],
+          privateMood: [...draftPrivateMood],
+          activities: ['カフェ']
+        });
+      }
+      const created = runMatchingEngine(true);
+      document.getElementById('availMsg').textContent = `保存しました。新規仮マッチ: ${created}件`;
+      renderAll();
+    };
+
+    document.getElementById('runMatchBtn').onclick = () => {
+      const created = runMatchingEngine(true);
+      document.getElementById('availMsg').textContent = `判定・期限切れ更新完了（新規仮マッチ: ${created}件）`;
+      renderAll();
+    };
+
+    document.getElementById('savePreferredBtn').onclick = () => {
+      const me = getUser(state.currentUserId);
+      const selected = state.preferredFriends[me.id] || [];
+      const minReq = getMinPreferredCount(me.friends.length);
+      const msgEl = document.getElementById('preferredMsg');
+      if (selected.length > 0 && selected.length < minReq) {
+        msgEl.innerHTML = `<div class="alert-err">遊びたい相手を選ぶ場合は、友達の半数以上（${minReq}人以上）を選択してください。</div>`;
+        return;
+      }
+      runMatchingEngine(true);
+      msgEl.textContent = '選択を保存しました（完全非公開）。';
+      renderAll();
+    };
+
+    document.getElementById('copyInviteBtn').onclick = () => {
+      navigator.clipboard?.writeText(document.getElementById('inviteLinkInput').value);
+      alert('招待リンクをコピーしました');
+    };
+
+    document.getElementById('generateAiPlanBtn').onclick = async () => {
+      const match = state.matches.find(m => m.id === selectedMatchId);
+      if (match) await generateAiPlan(match);
+    };
+
+    function sendChatText(text) {
+      const trimmed = text.trim();
+      if (!trimmed || !selectedMatchId) return;
+      state.messages[selectedMatchId] = state.messages[selectedMatchId] || [];
+      state.messages[selectedMatchId].push({ senderId: state.currentUserId, text: trimmed, createdAt: new Date().toISOString() });
+      saveState();
+      renderMatches();
+    }
+
+    document.getElementById('sendChatBtn').onclick = () => {
+      const inp = document.getElementById('chatInput');
+      sendChatText(inp.value);
+      inp.value = '';
+    };
+
+    // Modals & Settings
+    document.getElementById('openAuthBtn').onclick = () => document.getElementById('authModal').classList.add('open');
+    document.getElementById('closeAuthBtn').onclick = () => document.getElementById('authModal').classList.remove('open');
+    document.getElementById('sendMagicBtn').onclick = () => {
+      const email = document.getElementById('magicEmailInput').value.trim();
+      if (!email) return;
+      let user = state.users.find(u => u.email === email);
+      if (!user) {
+        user = {
+          id: 'u_' + Math.random().toString(36).slice(2, 6),
+          name: email.split('@')[0],
+          email,
+          emoji: '✨',
+          friends: state.users.map(u => u.id)
+        };
+        state.users.forEach(u => u.friends.push(user.id));
+        state.preferredFriends[user.id] = [];
+        state.users.push(user);
+      }
+      state.currentUserId = user.id;
+      saveState();
+      document.getElementById('magicResult').innerHTML = `<div class="notice">マジックリンク認証完了：<strong>${user.name}</strong> でログインしました。</div>`;
+      renderAll();
+    };
+
+    document.getElementById('openSettingsBtn').onclick = () => {
+      document.getElementById('expiryHoursInput').value = state.expiryHours;
+      document.getElementById('openaiKeyInput').value = state.openaiKey || '';
+      document.getElementById('settingsModal').classList.add('open');
+    };
+    document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.remove('open');
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      state.expiryHours = Math.max(0.005, Number(document.getElementById('expiryHoursInput').value) || 72);
+      state.openaiKey = document.getElementById('openaiKeyInput').value.trim();
+      saveState();
+      document.getElementById('settingsModal').classList.remove('open');
+      renderAll();
+    };
+    document.getElementById('resetDemoBtn').onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = initSeed(defaultState());
+      selectedMatchId = null;
+      document.getElementById('settingsModal').classList.remove('open');
+      renderAll();
+    };
+
+    document.getElementById('openA2hsModalBtn').onclick = () => document.getElementById('a2hsModal').classList.add('open');
+    document.getElementById('closeA2hsModalBtn').onclick = () => document.getElementById('a2hsModal').classList.remove('open');
+    document.getElementById('dismissA2hsBtn').onclick = () => {
+      state.a2hsDismissed = true;
+      saveState();
+      renderA2hs();
+    };
+
+    // Global helpers for inline handlers
+    window.__respond = respondMatch;
+    window.__addFriend = fid => {
+      const me = getUser(state.currentUserId);
+      const target = getUser(fid);
+      if (!me.friends.includes(fid)) me.friends.push(fid);
+      if (!target.friends.includes(me.id)) target.friends.push(me.id);
+      saveState();
+      renderAll();
+    };
+    window.__togglePref = fid => {
+      const meId = state.currentUserId;
+      const cur = state.preferredFriends[meId] || [];
+      state.preferredFriends[meId] = cur.includes(fid) ? cur.filter(x => x !== fid) : [...cur, fid];
+      saveState();
+      renderFriends();
+    };
+    window.__selectMatch = id => { selectedMatchId = id; renderMatches(); };
+    window.__sendMsg = sendChatText;
+    window.__deleteHistory = id => {
+      state.matches = state.matches.filter(m => m.id !== id);
+      delete state.messages[id];
+      saveState();
+      renderAll();
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
