@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Howdee（ハウディー） | 友達同士の優しいスケジュール×マッチング</title>
+  <!-- Google Fonts: Zen Maru Gothic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* --- Design Tokens (Warm Pastel Theme) --- */
+    :root {
+      --bg: #FFF9F2;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF2E6;
+      --primary: #F28B82;      /* 温かみのあるコーラルピンク */
+      --primary-hover: #E6766C;
+      --primary-soft: #FFE4E1;
+      --secondary: #8ABFA3;    /* やさしいミントグリーン */
+      --secondary-soft: #E3F4EC;
+      --accent: #F6C87A;       /* あたたかいハニーイエロー */
+      --accent-soft: #FFF4DC;
+      --lavender: #C7B2E8;
+      --lavender-soft: #F3EEFC;
+      --text: #4A3F3A;
+      --text-muted: #84756E;
+      --border: #F0E1D5;
+      --shadow: 0 8px 24px rgba(130, 95, 75, 0.08);
+      --radius: 20px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #FFF5EC 0%, #FFFBF7 50%, #F7FBF8 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Layout */
+    .app-wrapper {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 16px 96px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FFB5A7, #FCD5CE);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(242, 139, 130, 0.3);
+    }
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin: 0;
+      color: #4A3F3A;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .demo-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-warm { background: var(--accent-soft); color: #9A6B1A; }
+    .badge-green { background: var(--secondary-soft); color: #2F6F52; }
+    .badge-pink { background: var(--primary-soft); color: #B84A42; }
+    .badge-lavender { background: var(--lavender-soft); color: #5C4388; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 680px) {
+      .nav-tabs {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        margin: 0;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: rgba(255, 252, 248, 0.96);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        z-index: 100;
+      }
+      .nav-btn span.label { font-size: 11px; }
+    }
+    .nav-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 16px;
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .nav-btn:hover { transform: translateY(-1px); background: var(--surface-soft); }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #A64139;
+      box-shadow: 0 4px 12px rgba(242, 139, 130, 0.2);
+    }
+    .nav-dot {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #E85D54;
+      border: 2px solid #fff;
+      display: none;
+    }
+    .nav-dot.show { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(242, 139, 130, 0.35);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--secondary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(138, 191, 163, 0.35);
+    }
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-soft:hover { background: #FFE8D6; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: #FAF3EE; color: var(--text); }
+    .btn-sm { padding: 7px 14px; font-size: 12px; }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slot Grid */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .slot-chip {
+      border: 1.5px solid var(--border);
+      background: #FFFDFB;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .slot-chip:hover { background: var(--surface-soft); }
+    .slot-chip.selected {
+      background: var(--secondary-soft);
+      border-color: var(--secondary);
+      color: #245B42;
+      font-weight: 700;
+    }
+    .slot-day { font-size: 14px; font-weight: 700; }
+    .slot-time { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .slot-chip.selected .slot-time { color: #2F6F52; }
+
+    /* Pills / Mood */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill.selected {
+      background: var(--lavender-soft);
+      border-color: var(--lavender);
+      color: #4D337A;
+      font-weight: 700;
+    }
+    .privacy-toggle {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+    .privacy-toggle button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .privacy-toggle button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    /* Friends list */
+    .friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 8px;
+      background: #FFFDFB;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .friend-row:hover { background: var(--surface-soft); }
+    .friend-row.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .friend-info { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      background: var(--surface-soft);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #D8C5B8;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      color: #fff;
+    }
+    .friend-row.selected .check-circle {
+      background: #E2A33B;
+      border-color: #E2A33B;
+    }
+
+    /* Notice box */
+    .notice-box {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .notice-soft { background: var(--accent-soft); color: #7C5819; }
+    .notice-privacy { background: var(--lavender-soft); color: #533B80; }
+    .notice-success { background: var(--secondary-soft); color: #245B42; }
+
+    /* Match Card */
+    .match-card {
+      border: 2px dashed var(--primary);
+      background: linear-gradient(135deg, #FFF7F5, #FFFDF9);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .match-formal {
+      border: 2px solid var(--secondary);
+      background: linear-gradient(135deg, #F3FBF7, #FFFDF9);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .anon-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFD6CC, #FFF0C2);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+
+    /* AI Plan Box */
+    .ai-plan-box {
+      background: linear-gradient(135deg, #FFF8EB 0%, #F7F1FF 100%);
+      border: 1.5px solid #E3D3FA;
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 14px;
+    }
+    .ai-plan-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #4A336E;
+      margin: 6px 0 8px;
+    }
+    .plan-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    /* Chat */
+    .chat-box {
+      background: #FAF5F0;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .msg-me {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-friend {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input-row input {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .chat-input-row input:focus { border-color: var(--primary); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #4A3F3A;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      transition: transform 0.3s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* History item */
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: #FFFDFB;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* --- First-Visit Home Screen Banner --- */
+    .install-banner {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFF5EC 0%, #F3EEFC 100%);
+      border: 1.5px solid #E8D5C8;
+      border-radius: 22px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      animation: fadeIn 0.25s ease;
+    }
+    .install-banner.show { display: flex; }
+    .install-steps {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .install-step-pill {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* --- 1-Month Calendar --- */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .cal-month-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+    .cal-dow.sun { color: #D96B63; }
+    .cal-dow.sat { color: #548EC2; }
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      background: #FFFDFB;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+    .cal-day:hover { background: var(--surface-soft); }
+    .cal-day.empty { background: transparent; cursor: default; pointer-events: none; }
+    .cal-day.sun { color: #D96B63; }
+    .cal-day.sat { color: #548EC2; }
+    .cal-day.has-slots {
+      background: var(--secondary-soft);
+      color: #245B42;
+      font-weight: 700;
+    }
+    .cal-day.active-date {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #A64139;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(242, 139, 130, 0.25);
+    }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--secondary);
+    }
+    .cal-day.active-date .cal-dot {
+      background: var(--primary);
+    }
+    .time-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #FFF8F2;
+      border: 1px dashed #E9CFC0;
+    }
+    .selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .sel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--secondary-soft);
+      color: #245B42;
+      border: 1px solid #BFE3D2;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sel-chip button {
+      border: none;
+      background: transparent;
+      color: #245B42;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    /* --- Modal (Friend Play History) --- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 63, 58, 0.42);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 18px 42px rgba(74, 63, 58, 0.18);
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #FFFDFB;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover { background: var(--surface-soft); color: var(--text); }
+
+    /* --- Onboarding & Friend Connection Controls --- */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .text-input {
+      flex: 1 1 180px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #FFFDFB;
+      color: var(--text);
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--primary); }
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Notification -->
+  <div id="toast">通知メッセージ</div>
+
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🌷</div>
+        <div>
+          <h1 class="brand-title">Howdee <span style="font-size:14px; font-weight:500; color:#84756E;">ハウディー</span></h1>
+          <p class="brand-sub" id="headerProfileSub">誘う気まずさも、決める手間も、そっと手放す。</p>
+        </div>
+      </div>
+      <div class="demo-bar">
+        <span class="badge badge-green" id="myCodeBadge">マイコード：HD-8421</span>
+        <button class="btn btn-soft btn-sm" onclick="openProfileModal()">👤 プロフィール</button>
+      </div>
+    </header>
+
+    <!-- First-Visit Add to Home Screen Prompt -->
+    <div class="install-banner" id="installBanner" role="region" aria-label="ホーム画面への追加案内">
+      <div style="flex: 1 1 260px;">
+        <span class="badge badge-pink" style="margin-bottom:6px;">📱 最初にご案内</span>
+        <div style="font-weight:700; font-size:15px; color:var(--text);">
+          Howdeeをホーム画面に追加しませんか？
+        </div>
+        <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">
+          アプリ感覚でサッと開けて、仮マッチの通知や予定入力がもっと快適になります。
+        </div>
+        <div class="install-steps">
+          <span class="install-step-pill">iPhone：共有ボタン「□↑」→「ホーム画面に追加」</span>
+          <span class="install-step-pill">Android：メニュー「⋮」→「ホーム画面に追加」</span>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="handleInstallAction()">追加方法をみる</button>
+        <button class="btn btn-outline btn-sm" onclick="dismissInstallBanner()">あとで</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="メインナビゲーション">
+      <button class="nav-btn active" data-tab="schedule" onclick="switchTab('schedule')">
+        <span class="icon">📅</span><span class="label">よてい・温度感</span>
+      </button>
+      <button class="nav-btn" data-tab="friends" onclick="switchTab('friends')">
+        <span class="icon">🫶</span><span class="label">ともだち</span>
+      </button>
+      <button class="nav-btn" data-tab="match" onclick="switchTab('match')">
+        <span class="nav-dot" id="matchDot"></span>
+        <span class="icon">💌</span><span class="label">マッチング</span>
+      </button>
+      <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">
+        <span class="icon">💬</span><span class="label">チャット</span>
+      </button>
+      <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
+        <span class="icon">📖</span><span class="label">おもいで</span>
+      </button>
+    </nav>
+
+    <!-- VIEW 1: Schedule & Mood -->
+    <section id="view-schedule" class="view active">
+      <div class="card">
+        <h2 class="card-title">📅 1. 空いている日・時間帯をタップ</h2>
+        <p class="card-desc">カレンダーから日付を選ぶと、その日の時間帯を選べます。友達と重なったときだけ、こっそり匿名でお知らせします。</p>
+
+        <div class="cal-header">
+          <span class="cal-month-title">2027年 1月</span>
+          <span class="badge badge-green" id="selectedSlotCount">選択中：0件</span>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
+
+        <!-- Time Slot Selector for active date -->
+        <div class="time-panel" id="timeSlotPanel"></div>
+
+        <!-- Compact summary chips -->
+        <div class="selected-chips" id="selectedSummary"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <h2 class="card-title" style="margin:0;">🫧 2. いまの温度感・コンディション（任意）</h2>
+            <p class="card-desc" style="margin:2px 0 0;">「非公開」を選ぶと、相手には絶対に見せず、AIのプラン作りだけにそっと活かします。</p>
+          </div>
+          <div class="privacy-toggle" role="group" aria-label="公開設定">
+            <button id="priv-ai" class="active" onclick="setPrivacy('ai')">🔒 AIにだけ伝える</button>
+            <button id="priv-pub" onclick="setPrivacy('public')">👀 友達にも公開</button>
+          </div>
+        </div>
+        <div class="pill-group" id="moodPills"></div>
+        <div class="notice-box notice-privacy" id="privacyNotice">
+          <span>🔒</span>
+          <span><strong>安心設計：</strong>選んだ「金欠」「疲れ気味」などは、相手の画面・仮マッチ通知・AI提案文・チャット・履歴の<strong>どこにも表示されません</strong>。</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🫶 3. 遊びたい相手を選ぶ（任意・非公開）</h2>
+        <p class="card-desc">あらかじめマッチ対象を絞れます。選ぶ場合は<strong>友達の半数以上（2人以上）</strong>を選ぶルールで、気まずさを防ぎます。</p>
+        <div id="scheduleFriendsList"></div>
+        <div class="notice-box notice-soft" id="friendRuleNotice">
+          <span>💡</span>
+          <span id="friendRuleText">現在は「全員と仮マッチOK」の状態です。</span>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin:4px 0 14px;">※選択内容は他の友達には一切表示されません。</p>
+        <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="checkMatch(true)">この内容でマッチングをさがす ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Friends & Play History -->
+    <section id="view-friends" class="view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 class="card-title">🫶 ともだちリスト（<span id="friendCountLabel">0</span>人）</h2>
+            <p class="card-desc" style="margin-bottom:0;">友達をタップすると、<strong>今まで遊んだ履歴</strong>を見ることができます。</p>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="copyInviteLink()">🔗 招待リンクをコピー</button>
+        </div>
+
+        <div class="time-panel" style="margin-top:0; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="font-size:14px;">➕ 友達コード／招待でつながる</strong>
+            <span class="code-box" id="myInviteCodeText">自分のコード：HD-8421</span>
+          </div>
+          <div class="input-row">
+            <input class="text-input" id="friendNameInput" placeholder="友達の名前（例：さくら）" />
+            <input class="text-input" id="friendCodeInput" placeholder="友達コード（例：HD-5190）" style="max-width:190px;" />
+            <button class="btn btn-secondary btn-sm" onclick="addFriendByCode()">つながる</button>
+          </div>
+          <p style="font-size:11px; color:var(--text-muted); margin:8px 0 0;">
+            ※ 端末内保存（MVP）のため、別のスマホとリアルタイム同期するにはクラウド保存（共有DB）の連携が必要です。
+          </p>
+        </div>
+
+        <div id="friendsHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Matching & AI Proposal -->
+    <section id="view-match" class="view">
+      <div id="matchContainer"></div>
+    </section>
+
+    <!-- VIEW 4: Chat -->
+    <section id="view-chat" class="view">
+      <div class="card" id="chatCard"></div>
+    </section>
+
+    <!-- VIEW 5: History -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 class="card-title">📖 マッチング履歴・おもいで</h2>
+            <p class="card-desc">成立したマッチやAI提案の記録です。不要な履歴はいつでも削除できます。</p>
+          </div>
+          <span class="badge badge-green" id="historyCount">0件</span>
+        </div>
+        <div id="historyList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Friend Play History Modal -->
+  <div class="modal-backdrop" id="friendModal" onclick="if(event.target === this) closeFriendModal()">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="friendModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="friendModalTitle" style="margin:0; font-size:18px;">遊んだ履歴</h3>
+          <div style="font-size:12px; color:var(--text-muted);">これまでに成立したプランの記録</div>
+        </div>
+        <button class="modal-close" onclick="closeFriendModal()" aria-label="閉じる">×</button>
+      </div>
+      <div id="modalHistoryBody"></div>
+    </div>
+  </div>
+
+  <!-- Profile / Onboarding Modal -->
+  <div class="modal-backdrop" id="profileModal" onclick="if(event.target === this) closeProfileModal()">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="profileModalTitle" style="margin:0; font-size:18px;">あなたのプロフィール設定</h3>
+          <div style="font-size:12px; color:var(--text-muted);">招待リンクや友達コードに使われます</div>
+        </div>
+        <button class="modal-close" onclick="closeProfileModal()" aria-label="閉じる">×</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label style="font-size:13px; font-weight:700;">ニックネーム</label>
+          <input class="text-input" id="profileNameInput" style="width:100%; margin-top:6px;" placeholder="例：ゆうき" />
+        </div>
+        <div>
+          <label style="font-size:13px; font-weight:700;">アイコン</label>
+          <div class="pill-group" id="avatarChoices" style="margin-top:6px;"></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button class="btn btn-outline btn-sm" onclick="closeProfileModal()">キャンセル</button>
+          <button class="btn btn-primary btn-sm" onclick="saveProfile()">保存する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- Calendar & Time Slot Constants (January 2027) ----
+    const YEAR = 2027;
+    const MONTH = 1; // 1月
+    const DAYS_IN_MONTH = 31;
+    // 2027年1月1日は金曜日 (Sun=0 ... Fri=5)
+    const FIRST_DAY_OFFSET = 5;
+    const DOW_LABELS = ['日', '月', '火', '水', '木', '金', '土'];
+
+    const TIME_SLOTS = [
+      { id: 'morning', label: '朝', time: '10:00〜13:00' },
+      { id: 'noon',    label: '昼', time: '13:00〜16:00' },
+      { id: 'evening', label: '夕方', time: '16:00〜19:00' },
+      { id: 'night',   label: '夜', time: '19:00〜22:00' },
+      { id: 'allday',  label: '終日OK', time: 'いつでも調整可' }
+    ];
+
+    function formatDateKey(day) {
+      return `${YEAR}-01-${String(day).padStart(2, '0')}`;
+    }
+
+    function formatDateLabel(dateKey) {
+      const day = Number(dateKey.split('-')[2]);
+      const dow = DOW_LABELS[(FIRST_DAY_OFFSET + day - 1) % 7];
+      return `1/${day} (${dow})`;
+    }
+
+    function formatSlotDisplay(slotKey) {
+      const [dateKey, timeId] = slotKey.split('__');
+      const ts = TIME_SLOTS.find(t => t.id === timeId);
+      const timeStr = ts ? `${ts.label} ${ts.time}` : '';
+      return `${formatDateLabel(dateKey)} ${timeStr}`;
+    }
+
+    const MOODS = [
+      { id: 'chill', label: '🍵 ゆったりしたい' },
+      { id: 'active', label: '✨ がっつり遊びたい' },
+      { id: 'budget', label: '👛 金欠気味（節約したい）' },
+      { id: 'tired', label: '🫧 少し疲れ気味' },
+      { id: 'talk', label: '🗣️ いっぱい話したい' }
+    ];
+
+    const ACTIVITIES = [
+      { id: 'cafe', label: '☕ カフェ' },
+      { id: 'sweets', label: '🍰 スイーツ' },
+      { id: 'karaoke', label: '🎤 カラオケ' },
+      { id: 'walk', label: '🌿 おさんぽ' },
+      { id: 'shopping', label: '🛍️ ショッピング' },
+      { id: 'sports', label: '🏃 運動・スポッチャ' }
+    ];
+
+    const FRIENDS = [
+      {
+        id: 'f1', name: 'あおい', avatar: '🐱',
+        slots: ['2027-01-09__noon', '2027-01-10__evening', '2027-01-16__allday'],
+        moods: ['active', 'talk'],
+        activities: ['cafe', 'shopping']
+      },
+      {
+        id: 'f2', name: 'ひなた', avatar: '🐰',
+        slots: ['2027-01-09__evening', '2027-01-10__morning', '2027-01-17__noon'],
+        moods: ['chill'],
+        activities: ['sweets', 'walk']
+      },
+      {
+        id: 'f3', name: 'れん', avatar: '🐻',
+        slots: ['2027-01-09__noon', '2027-01-16__noon'],
+        moods: ['chill', 'budget'],
+        activities: ['cafe', 'walk']
+      },
+      {
+        id: 'f4', name: 'みお', avatar: '🦊',
+        slots: ['2027-01-17__evening', '2027-01-23__noon'],
+        moods: ['active'],
+        activities: ['karaoke', 'sports']
+      }
+    ];
+
+    // ---- Application State ----
+    const PROFILE_KEY = 'howdee_profile_v1';
+    const FRIENDS_KEY = 'howdee_friends_v1';
+    const HISTORY_KEY = 'howdee_history_v1';
+
+    function loadProfile() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+        if (saved && saved.code) return saved;
+      } catch (e) {}
+      const generated = {
+        name: 'ゲスト',
+        avatar: '🌼',
+        code: 'HD-' + String(Math.floor(1000 + Math.random() * 9000))
+      };
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(generated)); } catch (e) {}
+      return generated;
+    }
+
+    const state = {
+      profile: loadProfile(),
+      activeDate: '2027-01-09',
+      mySlots: ['2027-01-09__noon'], // format: "YYYY-MM-DD__timeId"
+      myMoods: ['chill', 'budget'],
+      moodPrivacy: 'ai', // 'ai' or 'public'
+      selectedFriends: [], // empty = all OK; if non-empty must be >= ceil(FRIENDS.length/2)
+      passedPairs: [], // e.g., ['f1|2027-01-09__noon']
+      pendingMatch: null, // { friendId, slotKey, expiresInHours, myAccepted }
+      formalMatch: null,  // { friendId, slotKey, myActivities, aiPlan, chat: [] }
+      friends: (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(FRIENDS_KEY) || 'null');
+          if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) {}
+        return FRIENDS.map(f => ({ ...f, code: 'HD-' + (1000 + Number(f.id.replace('f', '')) * 1111) }));
+      })(),
+      history: (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null');
+          if (Array.isArray(saved)) return saved;
+        } catch (e) {}
+        return [
+        ];
+      })()
+    };
+
+    function persistFriendsAndHistory() {
+      try {
+        localStorage.setItem(FRIENDS_KEY, JSON.stringify(state.friends));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+      } catch (e) {}
+    }
+
+    // ---- UI Helpers ----
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      if (tab === 'schedule') {
+        renderCalendar();
+        renderTimePanel();
+        renderScheduleFriends();
+      }
+      if (tab === 'friends') renderFriendsTab();
+      if (tab === 'match') renderMatch();
+      if (tab === 'chat') renderChat();
+      if (tab === 'history') renderHistory();
+    }
+
+    function copyInviteLink() {
+      const url = `${window.location.origin}${window.location.pathname}?invite=${encodeURIComponent(state.profile.code)}`;
+      const temp = document.createElement('textarea');
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(temp);
+      showToast(`🔗 招待リンクをコピーしました（${state.profile.code}）`);
+    }
+
+    function renderProfileHeader() {
+      const badge = document.getElementById('myCodeBadge');
+      const codeText = document.getElementById('myInviteCodeText');
+      const sub = document.getElementById('headerProfileSub');
+      if (badge) badge.textContent = `マイコード：${state.profile.code}`;
+      if (codeText) codeText.textContent = `自分のコード：${state.profile.code}`;
+      if (sub) sub.textContent = `${state.profile.avatar} ${state.profile.name}さん ・ 誘う気まずさも、決める手間も、そっと手放す。`;
+    }
+
+    let selectedAvatarDraft = '🌼';
+    function openProfileModal() {
+      selectedAvatarDraft = state.profile.avatar || '🌼';
+      document.getElementById('profileNameInput').value = state.profile.name || '';
+      const avatars = ['🌼', '🐱', '🐰', '🐻', '🦊', '🐼', '🐨', '🌷'];
+      document.getElementById('avatarChoices').innerHTML = avatars.map(av => {
+        const cls = av === selectedAvatarDraft ? 'pill selected' : 'pill';
+        return `<button type="button" class="${cls}" onclick="pickAvatar('${av}')">${av}</button>`;
+      }).join('');
+      document.getElementById('profileModal').classList.add('open');
+    }
+    function pickAvatar(av) {
+      selectedAvatarDraft = av;
+      openProfileModal();
+    }
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.remove('open');
+    }
+    function saveProfile() {
+      const name = document.getElementById('profileNameInput').value.trim() || 'ゲスト';
+      state.profile = { ...state.profile, name, avatar: selectedAvatarDraft };
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(state.profile)); } catch (e) {}
+      renderProfileHeader();
+      closeProfileModal();
+      showToast('👤 プロフィールを保存しました');
+    }
+
+    function addFriendByCode() {
+      const nameEl = document.getElementById('friendNameInput');
+      const codeEl = document.getElementById('friendCodeInput');
+      const name = nameEl.value.trim();
+      const code = codeEl.value.trim().toUpperCase() || ('HD-' + Math.floor(1000 + Math.random() * 9000));
+      if (!name) {
+        showToast('友達の名前を入力してください');
+        return;
+      }
+      const avatars = ['🐥', '🐸', '🧸', '🍓', '🍋'];
+      const newFriend = {
+        id: 'f_' + Date.now(),
+        name,
+        code,
+        avatar: avatars[state.friends.length % avatars.length],
+        slots: ['2027-01-16__noon'],
+        moods: ['chill'],
+        activities: ['cafe']
+      };
+      state.friends.push(newFriend);
+      persistFriendsAndHistory();
+      nameEl.value = '';
+      codeEl.value = '';
+      renderScheduleFriends();
+      renderFriendsTab();
+      showToast(`🫶 ${name}さんとつながりました！`);
+    }
+
+    function consumeInviteParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const inviteCode = params.get('invite');
+        if (inviteCode && inviteCode !== state.profile.code) {
+          const exists = state.friends.some(f => f.code === inviteCode);
+          if (!exists) {
+            state.friends.push({
+              id: 'f_inv_' + Date.now(),
+              name: `招待友達(${inviteCode})`,
+              code: inviteCode,
+              avatar: '💌',
+              slots: ['2027-01-10__noon'],
+              moods: ['chill'],
+              activities: ['cafe']
+            });
+            persistFriendsAndHistory();
+            showToast(`💌 招待コード ${inviteCode} から友達を追加しました`);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // ---- Render Moods & Privacy Toggle ----
+    function renderMoods() {
+      const el = document.getElementById('moodPills');
+      if (!el) return;
+      el.innerHTML = MOODS.map(m => {
+        const sel = state.myMoods.includes(m.id) ? 'selected' : '';
+        return `<button class="pill ${sel}" onclick="toggleMood('${m.id}')">${m.label}</button>`;
+      }).join('');
+    }
+
+    function toggleMood(id) {
+      if (state.myMoods.includes(id)) {
+        state.myMoods = state.myMoods.filter(x => x !== id);
+      } else {
+        state.myMoods.push(id);
+      }
+      renderMoods();
+    }
+
+    function setPrivacy(mode) {
+      state.moodPrivacy = mode;
+      const aiBtn = document.getElementById('priv-ai');
+      const pubBtn = document.getElementById('priv-pub');
+      if (aiBtn) aiBtn.classList.toggle('active', mode === 'ai');
+      if (pubBtn) pubBtn.classList.toggle('active', mode === 'public');
+      const notice = document.getElementById('privacyNotice');
+      if (!notice) return;
+      if (mode === 'ai') {
+        notice.innerHTML = '<span>🔒</span><span><strong>安心設計：</strong>選んだ「金欠」「疲れ気味」などは、相手の画面・仮マッチ通知・AI提案文・チャット・履歴の<strong>どこにも表示されません</strong>。</span>';
+      } else {
+        notice.innerHTML = '<span>👀</span><span><strong>公開モード：</strong>選んだ温度感は、正式マッチ後に相手にもやわらかく共有されます。</span>';
+      }
+    }
+
+    // ---- Render 1-Month Calendar & Time Slots ----
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      const countEl = document.getElementById('selectedSlotCount');
+      countEl.textContent = `選択中：${state.mySlots.length}件`;
+
+      let html = DOW_LABELS.map((d, i) => {
+        const cls = i === 0 ? 'sun' : (i === 6 ? 'sat' : '');
+        return `<div class="cal-dow ${cls}">${d}</div>`;
+      }).join('');
+
+      // Leading empty cells for Friday start
+      for (let i = 0; i < FIRST_DAY_OFFSET; i++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+
+      for (let day = 1; day <= DAYS_IN_MONTH; day++) {
+        const key = formatDateKey(day);
+        const dow = (FIRST_DAY_OFFSET + day - 1) % 7;
+        const dowCls = dow === 0 ? 'sun' : (dow === 6 ? 'sat' : '');
+        const hasSlots = state.mySlots.some(s => s.startsWith(key + '__'));
+        const isActive = state.activeDate === key;
+        const classes = ['cal-day', dowCls, hasSlots ? 'has-slots' : '', isActive ? 'active-date' : ''].join(' ');
+        html += `
+          <button class="${classes}" onclick="selectDate('${key}')" aria-label="1月${day}日">
+            <span>${day}</span>
+            ${hasSlots ? '<span class="cal-dot"></span>' : ''}
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+      renderSelectedSummary();
+    }
+
+    function selectDate(dateKey) {
+      state.activeDate = dateKey;
+      renderCalendar();
+      renderTimePanel();
+    }
+
+    function renderTimePanel() {
+      const panel = document.getElementById('timeSlotPanel');
+      const label = formatDateLabel(state.activeDate);
+      const chips = TIME_SLOTS.map(ts => {
+        const slotKey = `${state.activeDate}__${ts.id}`;
+        const sel = state.mySlots.includes(slotKey) ? 'selected' : '';
+        return `
+          <div class="slot-chip ${sel}" onclick="toggleSlot('${slotKey}')" style="padding:10px 8px;">
+            <div class="slot-day" style="font-size:13px;">${ts.label}</div>
+            <div class="slot-time" style="font-size:11px;">${ts.time}</div>
+          </div>
+        `;
+      }).join('');
+
+      panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:14px;">🕒 ${label} の時間帯を選択</strong>
+          <span style="font-size:12px; color:var(--text-muted);">複数タップOK</span>
+        </div>
+        <div class="slot-grid" style="grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));">
+          ${chips}
+        </div>
+      `;
+    }
+
+    function toggleSlot(slotKey) {
+      if (state.mySlots.includes(slotKey)) {
+        state.mySlots = state.mySlots.filter(x => x !== slotKey);
+      } else {
+        state.mySlots.push(slotKey);
+      }
+      renderCalendar();
+      renderTimePanel();
+    }
+
+    function renderSelectedSummary() {
+      const el = document.getElementById('selectedSummary');
+      if (state.mySlots.length === 0) {
+        el.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">※まだ日時が選択されていません。</span>`;
+        return;
+      }
+      const sorted = [...state.mySlots].sort();
+      el.innerHTML = sorted.map(k => `
+        <span class="sel-chip">
+          ${formatSlotDisplay(k)}
+          <button onclick="toggleSlot('${k}')" aria-label="削除">×</button>
+        </span>
+      `).join('');
+    }
+
+    // ---- Render Friends Selector (inside Schedule tab) ----
+    function renderScheduleFriends() {
+      const el = document.getElementById('scheduleFriendsList');
+      const pool = state.friends;
+      el.innerHTML = pool.map(f => {
+        const sel = state.selectedFriends.includes(f.id) ? 'selected' : '';
+        return `
+          <div class="friend-row ${sel}" onclick="toggleFriend('${f.id}')">
+            <div class="friend-info">
+              <div class="avatar">${f.avatar}</div>
+              <div>
+                <div style="font-weight:700; font-size:15px;">${f.name}</div>
+                <div style="font-size:12px; color:var(--text-muted);">つながり済み${f.code ? ` ・ ${f.code}` : ''}</div>
+              </div>
+            </div>
+            <div class="check-circle">${sel ? '✓' : ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      const minCount = Math.max(1, Math.ceil(pool.length / 2));
+      const text = document.getElementById('friendRuleText');
+      if (state.selectedFriends.length === 0) {
+        text.innerHTML = '現在は<strong>全員と仮マッチOK</strong>の状態です。';
+      } else if (state.selectedFriends.length < minCount) {
+        text.innerHTML = `⚠️ 選ぶ場合は<strong>半数以上（${minCount}人以上）</strong>を選んでください（あと${minCount - state.selectedFriends.length}人）。`;
+      } else {
+        text.innerHTML = `✅ ${state.selectedFriends.length}人を選択中（半数以上クリア！）。この選択は他の人には見えません。`;
+      }
+    }
+
+    function toggleFriend(id) {
+      if (state.selectedFriends.includes(id)) state.selectedFriends = state.selectedFriends.filter(x => x !== id);
+      else state.selectedFriends.push(id);
+      renderScheduleFriends();
+    }
+
+    // ---- Render Friends Tab & Play History Modal ----
+    function renderFriendsTab() {
+      const el = document.getElementById('friendsHistoryList');
+      const countEl = document.getElementById('friendCountLabel');
+      if (countEl) countEl.textContent = String(state.friends.length);
+      el.innerHTML = state.friends.map(f => {
+        const count = state.history.filter(h => h.friendName === f.name).length;
+        return `
+          <div class="friend-row" onclick="openFriendModal('${f.id}')">
+            <div class="friend-info">
+              <div class="avatar">${f.avatar}</div>
+              <div>
+                <div style="font-weight:700; font-size:15px;">${f.name}</div>
+                <div style="font-size:12px; color:var(--text-muted);">遊んだ履歴：${count}件${f.code ? ` ・ ${f.code}` : ''}</div>
+              </div>
+            </div>
+            <span class="badge badge-warm">履歴をみる ›</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openFriendModal(friendId) {
+      const friend = state.friends.find(f => f.id === friendId);
+      if (!friend) return;
+
+      const titleEl = document.getElementById('friendModalTitle');
+      if (titleEl) titleEl.textContent = `${friend.avatar} ${friend.name}さんとの履歴`;
+
+      const items = state.history.filter(h => h.friendName === friend.name);
+      const body = document.getElementById('modalHistoryBody');
+      if (!body) return;
+      if (items.length === 0) {
+        body.innerHTML = `<p style="font-size:13px; color:var(--text-muted); text-align:center; padding:18px 0;">まだ遊んだ履歴がありません。これからマッチングしてみましょう！</p>`;
+      } else {
+        body.innerHTML = items.map(h => `
+          <div class="history-item" style="margin-bottom:8px;">
+            <div>
+              <div style="font-size:12px; color:var(--text-muted);">${h.date}</div>
+              <div style="font-weight:700; font-size:14px; margin:2px 0;">${h.planTitle}</div>
+              <div style="font-size:12px; color:#6D5E57;">${h.note}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('friendModal')?.classList.add('open');
+    }
+
+    function closeFriendModal() {
+      document.getElementById('friendModal')?.classList.remove('open');
+    }
+
+    // ---- Matching Logic (Rule-based with Calendar Slot Keys) ----
+    function checkMatch(jumpToTab = false) {
+      const minCount = Math.max(1, Math.ceil(state.friends.length / 2));
+      if (state.selectedFriends.length > 0 && state.selectedFriends.length < minCount) {
+        showToast(`⚠️ 友達を選ぶ場合は半数以上（${minCount}人以上）選んでね`);
+        return;
+      }
+      if (state.mySlots.length === 0) {
+        showToast('📅 空いている日時を1つ以上選んでね');
+        return;
+      }
+
+      const pool = state.selectedFriends.length > 0
+        ? state.friends.filter(f => state.selectedFriends.includes(f.id))
+        : state.friends;
+
+      let found = null;
+      for (const f of pool) {
+        for (const slotKey of state.mySlots) {
+          const [dateKey, timeId] = slotKey.split('__');
+          const pairKey = `${f.id}|${slotKey}`;
+          const matchesFriend = f.slots.includes(slotKey) ||
+            f.slots.includes(`${dateKey}__allday`) ||
+            (timeId === 'allday' && f.slots.some(fs => fs.startsWith(dateKey + '__')));
+
+          if (matchesFriend && !state.passedPairs.includes(pairKey)) {
+            found = { friendId: f.id, slotKey, expiresInHours: 72, myAccepted: false };
+            break;
+          }
+        }
+        if (found) break;
+      }
+
+      if (found) {
+        state.pendingMatch = found;
+        state.formalMatch = null;
+        document.getElementById('matchDot').classList.add('show');
+        showToast('💌 誰かと日時が重なりました！（匿名通知）');
+      } else {
+        showToast('今は重なっている予定がありませんでした。別の日時も試してみてね');
+      }
+      if (jumpToTab) switchTab('match');
+    }
+
+    function simulateMatchDemo() {
+      state.activeDate = '2027-01-09';
+      state.mySlots = ['2027-01-09__noon'];
+      state.myMoods = ['chill', 'budget'];
+      state.moodPrivacy = 'ai';
+      state.passedPairs = [];
+      renderCalendar();
+      renderTimePanel();
+      renderMoods();
+      setPrivacy('ai');
+      renderScheduleFriends();
+      state.pendingMatch = { friendId: 'f1', slotKey: '2027-01-09__noon', expiresInHours: 72, myAccepted: false };
+      state.formalMatch = null;
+      document.getElementById('matchDot').classList.add('show');
+      switchTab('match');
+      showToast('🎬 デモ：仮マッチ（匿名）が発生しました！');
+    }
+
+    function acceptMatch() {
+      if (!state.pendingMatch) return;
+      const pm = state.pendingMatch;
+      const friend = state.friends.find(f => f.id === pm.friendId);
+      const displayDate = formatSlotDisplay(pm.slotKey);
+      state.pendingMatch = null;
+      document.getElementById('matchDot').classList.remove('show');
+      state.formalMatch = {
+        friendId: pm.friendId,
+        slotKey: pm.slotKey,
+        myActivities: ['cafe'],
+        aiPlan: null,
+        chat: [
+          { from: 'friend', text: `わーい！マッチしたね✨ ${displayDate}、楽しみ！` }
+        ]
+      };
+      showToast(`🎉 ${friend.name}さんと正式マッチしました！`);
+      renderMatch();
+    }
+
+    function passMatch() {
+      if (!state.pendingMatch) return;
+      const pm = state.pendingMatch;
+      state.passedPairs.push(`${pm.friendId}|${pm.slotKey}`);
+      state.pendingMatch = null;
+      document.getElementById('matchDot').classList.remove('show');
+      showToast('そっと見送りました（相手には一切伝わりません）');
+      renderMatch();
+    }
+
+    function expireMatchDemo() {
+      state.pendingMatch = null;
+      document.getElementById('matchDot').classList.remove('show');
+      showToast('3日経過したため、仮マッチは静かに消えました');
+      renderMatch();
+    }
+
+    function toggleActivity(id) {
+      if (!state.formalMatch) return;
+      const arr = state.formalMatch.myActivities;
+      if (arr.includes(id)) state.formalMatch.myActivities = arr.filter(x => x !== id);
+      else arr.push(id);
+      renderMatch();
+    }
+
+    // ---- AI Plan Generator (Gentle mediator without leaking private reasons) ----
+    function generateAiPlan() {
+      const fm = state.formalMatch;
+      const friend = state.friends.find(f => f.id === fm.friendId);
+      const displayDate = formatSlotDisplay(fm.slotKey);
+
+      const isBudget = state.myMoods.includes('budget') || friend.moods.includes('budget');
+      const isChill = state.myMoods.includes('chill') || state.myMoods.includes('tired');
+      const friendActive = friend.moods.includes('active');
+
+      let title = '駅の近くでカフェ＋かるい街ぶらプラン';
+      let reason = '2人の「やりたいこと」をちょうどよく組み合わせた、無理のない2時間プランです。';
+      let budgetText = '〜1,500円';
+      let timeText = '約2時間';
+
+      if (isBudget && isChill && friendActive) {
+        title = 'ワンコイン系テイクアウト＋公園おさんぽ＆ベンチでおしゃべり';
+        reason = 'アクティブさも楽しみつつ、移動や出費をグッと抑えてゆったり話せる中間プランにしました🌿';
+        budgetText = '〜800円';
+        timeText = '約1.5〜2時間';
+      } else if (isBudget) {
+        title = 'リーズナブルなパン屋さん巡り＆無料スポットでのんびり';
+        reason = 'お財布にやさしく、気負わず楽しめるプランを選びました。';
+        budgetText = '〜700円';
+        timeText = '約2時間';
+      } else if (isChill && friendActive) {
+        title = '短時間のカフェでおしゃべり＋近場ショッピングを少しだけ';
+        reason = 'それぞれのペースに合わせられる、ほどよいバランスプランです。';
+        budgetText = '〜1,800円';
+        timeText = '約2時間';
+      }
+
+      fm.aiPlan = { title, reason, budgetText, timeText, date: displayDate };
+      state.history.unshift({
+        id: 'h_' + Date.now(),
+        date: displayDate,
+        friendName: friend.name,
+        avatar: friend.avatar,
+        planTitle: title,
+        note: 'AI提案でプラン決定✨'
+      });
+      persistFriendsAndHistory();
+      showToast('✨ AIが2人にちょうどいい1プランを作りました！');
+      renderMatch();
+    }
+
+    function renderMatch() {
+      const el = document.getElementById('matchContainer');
+
+      if (state.pendingMatch) {
+        const pm = state.pendingMatch;
+        const displayDate = formatSlotDisplay(pm.slotKey);
+        el.innerHTML = `
+          <div class="match-card">
+            <div class="anon-icon">💌</div>
+            <span class="badge badge-pink">匿名・仮マッチ中</span>
+            <h2 style="margin:10px 0 6px; font-size:21px;">誰かと日時が重なりました！</h2>
+            <p style="margin:0 0 12px; color:var(--text-muted); font-size:14px;">
+              重なった日時：<strong>${displayDate}</strong><br>
+              ※相手が誰か・相手の温度感は、お互いが「乗っかる」を押すまで秘密です。
+            </p>
+            <div class="notice-box notice-soft">
+              <span>⏳</span>
+              <span>回答期限：あと <strong>${pm.expiresInHours}時間</strong>（3日以内）。パスしても相手には一切伝わりません。</span>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+              <button class="btn btn-primary" onclick="acceptMatch()">乗っかる ✨</button>
+              <button class="btn btn-outline" onclick="passMatch()">今回はパス</button>
+              <button class="btn btn-soft btn-sm" style="margin-left:auto;" onclick="expireMatchDemo()">🎬 期限切れを試す</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.formalMatch) {
+        const fm = state.formalMatch;
+        const friend = state.friends.find(f => f.id === fm.friendId);
+        const displayDate = formatSlotDisplay(fm.slotKey);
+        const actsHtml = ACTIVITIES.map(a => {
+          const sel = fm.myActivities.includes(a.id) ? 'selected' : '';
+          return `<button class="pill ${sel}" onclick="toggleActivity('${a.id}')">${a.label}</button>`;
+        }).join('');
+
+        let planHtml = '';
+        if (fm.aiPlan) {
+          planHtml = `
+            <div class="ai-plan-box">
+              <span class="badge badge-lavender">🤖 AIからの1プラン提案</span>
+              <div class="ai-plan-title">${fm.aiPlan.title}</div>
+              <p style="font-size:13px; margin:0 0 10px; color:#5A4B6B;">${fm.aiPlan.reason}</p>
+              <div class="plan-meta">
+                <span class="badge badge-warm">📅 ${fm.aiPlan.date}</span>
+                <span class="badge badge-green">💰 目安：${fm.aiPlan.budgetText}</span>
+                <span class="badge badge-pink">⏱️ ${fm.aiPlan.timeText}</span>
+              </div>
+              <p style="font-size:11px; color:#7A6C8B; margin:8px 0 0;">※非公開の温度感（金欠・疲れなど）の理由は、相手画面には一切表示されません。</p>
+              <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-secondary" onclick="switchTab('chat')">💬 チャットで相談する</button>
+                <button class="btn btn-soft btn-sm" onclick="generateAiPlan()">🔄 別の1案にする</button>
+              </div>
+            </div>
+          `;
+        }
+
+        el.innerHTML = `
+          <div class="match-formal">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+              <div class="avatar" style="width:52px; height:52px; font-size:26px;">${friend.avatar}</div>
+              <div>
+                <span class="badge badge-green">🎉 正式マッチ成立！</span>
+                <h2 style="margin:4px 0 0; font-size:20px;">${friend.name}さんと予定が合いました</h2>
+                <div style="font-size:13px; color:var(--text-muted);">${displayDate}</div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <div style="font-weight:700; font-size:14px; margin-bottom:8px;">今日・今回やりたいことは？（タグ選択）</div>
+              <div class="pill-group">${actsHtml}</div>
+              <button class="btn btn-primary" onclick="generateAiPlan()">🤖 AIに1プラン提案してもらう</button>
+            </div>
+            ${planHtml}
+          </div>
+        `;
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="card" style="text-align:center; padding:36px 20px;">
+          <div style="font-size:42px; margin-bottom:10px;">🍃</div>
+          <h2 style="margin:0 0 8px; font-size:18px;">今は仮マッチ・正式マッチはありません</h2>
+          <p style="font-size:13px; color:var(--text-muted); margin:0 0 18px;">
+            「よてい・温度感」から空き日時を登録するか、右上の「🎬 仮マッチを体験」ボタンで動きを見てみてください。
+          </p>
+          <button class="btn btn-primary" onclick="simulateMatchDemo()">🎬 仮マッチのデモを始める</button>
+        </div>
+      `;
+    }
+
+    // ---- Chat ----
+    function renderChat() {
+      const card = document.getElementById('chatCard');
+      if (!state.formalMatch) {
+        card.innerHTML = `
+          <div style="text-align:center; padding:28px 10px;">
+            <div style="font-size:36px; margin-bottom:8px;">💬</div>
+            <h3 style="margin:0 0 6px;">正式マッチするとチャットが開きます</h3>
+            <p style="font-size:13px; color:var(--text-muted);">まずはマッチングを体験してみてください。</p>
+          </div>
+        `;
+        return;
+      }
+      const fm = state.formalMatch;
+      const friend = state.friends.find(f => f.id === fm.friendId);
+      const msgs = fm.chat.map(m => `<div class="msg ${m.from === 'me' ? 'msg-me' : 'msg-friend'}">${m.text}</div>`).join('');
+      card.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <div class="avatar">${friend.avatar}</div>
+          <div>
+            <div style="font-weight:700;">${friend.name}さんとのチャット</div>
+            <div style="font-size:12px; color:var(--text-muted);">集合場所や連絡に使えます</div>
+          </div>
+        </div>
+        <div class="chat-box" id="chatBox">${msgs}</div>
+        <div class="pill-group" style="margin-bottom:8px;">
+          <button class="pill" onclick="sendQuick('改札の前で集合しよう！')">改札の前で集合しよう！</button>
+          <button class="pill" onclick="sendQuick('5分くらい遅れそう🙏')">5分くらい遅れそう🙏</button>
+          <button class="pill" onclick="sendQuick('ありがとう、楽しみ！')">ありがとう、楽しみ！</button>
+        </div>
+        <div class="chat-input-row">
+          <input id="chatInput" placeholder="メッセージを入力..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="btn btn-primary btn-sm" onclick="sendChat()">送信</button>
+        </div>
+      `;
+      const box = document.getElementById('chatBox');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendQuick(text) {
+      if (!state.formalMatch) return;
+      state.formalMatch.chat.push({ from: 'me', text });
+      renderChat();
+    }
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const val = input.value.trim();
+      if (!val || !state.formalMatch) return;
+      state.formalMatch.chat.push({ from: 'me', text: val });
+      input.value = '';
+      renderChat();
+    }
+
+    // ---- History ----
+    function renderHistory() {
+      const countEl = document.getElementById('historyCount');
+      const el = document.getElementById('historyList');
+      if (countEl) countEl.textContent = `${state.history.length}件`;
+      if (!el) return;
+      if (state.history.length === 0) {
+        el.innerHTML = `<p style="font-size:13px; color:var(--text-muted); text-align:center;">履歴はまだありません。</p>`;
+        return;
+      }
+      el.innerHTML = state.history.map(h => `
+        <div class="history-item">
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div class="avatar">${h.avatar}</div>
+            <div>
+              <div style="font-size:12px; color:var(--text-muted);">${h.date} ・ ${h.friendName}さん</div>
+              <div style="font-weight:700; margin:2px 0;">${h.planTitle}</div>
+              <div style="font-size:12px; color:#6D5E57;">${h.note}</div>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="deleteHistory('${h.id}')">削除</button>
+        </div>
+      `).join('');
+    }
+    function deleteHistory(id) {
+      state.history = state.history.filter(h => h.id !== id);
+      persistFriendsAndHistory();
+      renderHistory();
+      showToast('履歴を削除しました');
+    }
+
+    // ---- First-Visit Home Screen Prompt ----
+    const INSTALL_DISMISSED_KEY = 'howdee_install_banner_dismissed_v1';
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function initInstallBanner() {
+      try {
+        const isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+        const dismissed = localStorage.getItem(INSTALL_DISMISSED_KEY) === '1';
+        if (!isStandalone && !dismissed) {
+          document.getElementById('installBanner')?.classList.add('show');
+        }
+      } catch (e) {
+        document.getElementById('installBanner')?.classList.add('show');
+      }
+    }
+
+    function dismissInstallBanner() {
+      document.getElementById('installBanner')?.classList.remove('show');
+      try {
+        localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+      } catch (e) {}
+      showToast('いつでもブラウザのメニューから追加できます');
+    }
+
+    async function handleInstallAction() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === 'accepted') {
+          dismissInstallBanner();
+          showToast('🎉 ホーム画面に追加されました！');
+          return;
+        }
+      }
+      showToast('ブラウザの「ホーム画面に追加」から登録できます📱');
+    }
+
+    // Initialize App on Load
+    window.onload = function() {
+      renderProfileHeader();
+      consumeInviteParam();
+      initInstallBanner();
+      renderCalendar();
+      renderTimePanel();
+      renderMoods();
+      renderScheduleFriends();
+      renderFriendsTab();
+      renderMatch();
+      renderHistory();
+    };
+  </script>
+</body>
+</html>
