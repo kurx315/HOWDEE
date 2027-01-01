@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Howdee（ハウディー）｜友達同士の優しいスケジュール×マッチング</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #FFF9F2;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF2E6;
+      --primary: #F28B82;
+      --primary-dark: #D96B62;
+      --accent: #7CC6FE;
+      --mint: #7FD1B9;
+      --text: #3A322F;
+      --muted: #7C6F6A;
+      --border: #F0E2D6;
+      --shadow: 0 10px 28px rgba(58, 50, 47, 0.07);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Zen Maru Gothic", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #FFF2E6 0%, var(--bg) 55%, #F4F9FF 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 88px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .palm-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FFD6D1, #FFECC7);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #EEF8F4;
+      color: #217A63;
+      border: 1px solid #C7EBD9;
+    }
+
+    .sync-badge.offline {
+      background: #FFF4E5;
+      color: #9A5B13;
+      border-color: #F6D5A8;
+    }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 8px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(242, 139, 130, 0.28);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .dow-grid, .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .dow-cell {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .day-cell {
+      min-height: 58px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 4px;
+      text-align: center;
+      background: #FFFDFB;
+      cursor: pointer;
+      font: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .day-cell.focused {
+      outline: 2px solid var(--accent);
+    }
+
+    .day-cell.has-slot {
+      background: #FFE8E5;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .slot-dot {
+      font-size: 0.68rem;
+      color: var(--primary-dark);
+      background: #FFF;
+      border-radius: 999px;
+      padding: 1px 6px;
+      border: 1px solid #F7C6C1;
+    }
+
+    .mood-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn.match-btn {
+      background: #2E9E82;
+      color: #fff;
+    }
+
+    .btn.secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn.small {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font: inherit;
+      background: #FFFDFB;
+      color: var(--text);
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-top: 8px;
+      background: #FFFDFB;
+      flex-wrap: wrap;
+    }
+
+    .badge-matched {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #1B7A62;
+      background: #E7F7F2;
+      border: 1px solid #B8E7D8;
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-left: 6px;
+    }
+
+    .avatar-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0 14px;
+    }
+
+    .avatar-opt {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #FFFDFB;
+      font-size: 1.35rem;
+      cursor: pointer;
+    }
+
+    .avatar-opt.active {
+      border-color: var(--primary);
+      background: #FFE8E5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(58, 50, 47, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #3A322F;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="palm-logo" aria-hidden="true">
+          <!-- 5本指・線なしのシンプルな手のひらロゴ（親指＋4指） -->
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="#D96B62">
+            <path d="M18 14a3.8 3.8 0 0 1 7.6 0v14h1.6V10a3.8 3.8 0 0 1 7.6 0v18h1.6V12a3.8 3.8 0 0 1 7.6 0v17h1.6V18a3.8 3.8 0 0 1 7.6 0v19c0 12.5-8.4 20-19.6 20-10.9 0-18.8-6.7-20.8-16.8l-6.8-7.4a3.8 3.8 0 0 1 5.6-5.1l6.4 6.8V14z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Howdee</div>
+          <div class="brand-sub">
+            <span id="myCodeLabel">CODE: ------</span>
+            <span id="syncBadge" class="sync-badge offline">ローカル保存中</span>
+          </div>
+        </div>
+      </div>
+      <button class="profile-btn" id="openProfileBtn" type="button">
+        <span id="headerAvatar">🌼</span>
+        <span id="headerName">ゲスト</span>
+      </button>
+    </header>
+
+    <nav class="tabs" aria-label="メインナビゲーション">
+      <button class="tab-btn active" data-tab="schedule" type="button">予定</button>
+      <button class="tab-btn" data-tab="friends" type="button">ともだち</button>
+      <button class="tab-btn" data-tab="match" type="button">マッチ</button>
+      <button class="tab-btn" data-tab="history" type="button">おもいで</button>
+    </nav>
+
+    <main id="viewContainer"></main>
+  </div>
+
+  <!-- プロフィール編集モーダル -->
+  <div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal">
+      <h2 id="profileModalTitle" style="margin:0 0 8px;font-size:1.1rem;">プロフィール設定</h2>
+      <p class="muted" style="margin:0 0 10px;">アイコンを選んでも入力中の名前はリセットされません。</p>
+      <label class="muted" for="profileNameInput">表示名</label>
+      <input id="profileNameInput" type="text" maxlength="20" placeholder="例：はな" style="width:100%;margin-top:6px;" />
+      <div class="avatar-picker" id="avatarPicker"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn secondary" id="closeProfileBtn" type="button">閉じる</button>
+        <button class="btn" id="saveProfileBtn" type="button">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================
+    // 1. Supabase 接続設定（Project Settings > API から貼り替え）
+    // =========================================================
+    const SUPABASE_URL = 'ここにあなたのProject_URLを貼る';
+    const SUPABASE_ANON_KEY = 'ここにあなたのanon_keyを貼る';
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('ここに') &&
+      SUPABASE_ANON_KEY.length > 20 &&
+      !SUPABASE_ANON_KEY.includes('ここに');
+
+    const sb = isSupabaseConfigured && window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // =========================================================
+    // 2. 定数・ダミー除外ルール
+    // =========================================================
+    const STORAGE_KEY = 'howdee_state_v3';
+    const AVATARS = ['🌼', '🍓', '🧸', '🌙', '🍀', '🫧', '🍑', '☁️'];
+    const TIME_SLOTS = ['午前', '午後', '夜', '終日'];
+    const MOODS = [
+      'カフェしたい',
+      '散歩気分',
+      'サクッとごはん',
+      '静かに話したい',
+      '映画・展示',
+      '甘いもの',
+      '夕方だけ',
+      '話したいだけ'
+    ];
+    const FORBIDDEN_IDS = new Set(['f1', 'f2', 'f3', 'f4']);
+    const FORBIDDEN_NAMES = new Set(['あおい', 'ひなた', 'れん', 'みお']);
+
+    function generateCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function sanitizeFriends(list) {
+      if (!Array.isArray(list)) return [];
+      const seen = new Map();
+      for (const f of list) {
+        if (!f || !f.code) continue;
+        const code = String(f.code).trim().toUpperCase();
+        const name = String(f.name || '').trim();
+        if (FORBIDDEN_IDS.has(f.id) || FORBIDDEN_NAMES.has(name)) continue;
+        seen.set(code, {
+          code,
+          name: name || `ともだち(${code})`,
+          avatar: f.avatar || '🌼'
+        });
+      }
+      return Array.from(seen.values());
+    }
+
+    function defaultState() {
+      const now = new Date();
+      return {
+        activeTab: 'schedule',
+        calendarYear: now.getFullYear(),
+        calendarMonth: now.getMonth(),
+        selectedDate: now.toISOString().slice(0, 10),
+        profile: { code: generateCode(), name: 'ゲスト', avatar: '🌼' },
+        slots: [],
+        moods: ['カフェしたい'],
+        friends: [],
+        matches: [],
+        history: []
+      };
+    }
+
+    let state = loadLocalState();
+    let profileNameDraft = state.profile.name;
+    let profileAvatarDraft = state.profile.avatar;
+
+    function loadLocalState() {
+      const base = defaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        return {
+          ...base,
+          ...parsed,
+          profile: {
+            code: (parsed.profile?.code || base.profile.code).toUpperCase(),
+            name: parsed.profile?.name || 'ゲスト',
+            avatar: parsed.profile?.avatar || '🌼'
+          },
+          slots: Array.isArray(parsed.slots) ? parsed.slots : [],
+          moods: Array.isArray(parsed.moods) ? parsed.moods : ['カフェしたい'],
+          friends: sanitizeFriends(parsed.friends),
+          matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+      } catch {
+        return base;
+      }
+    }
+
+    function saveLocalState() {
+      state.friends = sanitizeFriends(state.friends);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function updateSyncBadge(online) {
+      const badge = document.getElementById('syncBadge');
+      if (online) {
+        badge.textContent = 'Supabase 同期中';
+        badge.classList.remove('offline');
+      } else {
+        badge.textContent = 'ローカル保存中';
+        badge.classList.add('offline');
+      }
+    }
+
+    // =========================================================
+    // 3. Supabase 同期処理
+    // =========================================================
+    async function syncUserToCloud() {
+      if (!sb) return;
+      const { error } = await sb.from('howdee_users').upsert({
+        code: state.profile.code,
+        name: state.profile.name,
+        avatar: state.profile.avatar,
+        slots: state.slots,
+        moods: state.moods,
+        mood_privacy: 'ai'
+      });
+      if (error) console.warn('howdee_users upsert error:', error.message);
+    }
+
+    async function syncFriendshipToCloud(friend) {
+      if (!sb || !friend?.code) return;
+      await sb.from('howdee_users').upsert({
+        code: friend.code,
+        name: friend.name,
+        avatar: friend.avatar || '🌼'
+      }, { onConflict: 'code', ignoreDuplicates: true });
+
+      const { error } = await sb.from('howdee_friendships').upsert({
+        owner_code: state.profile.code,
+        friend_code: friend.code,
+        nickname: friend.name
+      }, { onConflict: 'owner_code,friend_code' });
+      if (error) console.warn('howdee_friendships error:', error.message);
+    }
+
+    async function syncHistoryToCloud(entry) {
+      if (!sb || !entry) return;
+      const { error } = await sb.from('howdee_history').insert({
+        owner_code: state.profile.code,
+        friend_code: entry.friendCode || null,
+        friend_name: entry.friendName,
+        avatar: entry.avatar || '🌼',
+        date_label: entry.dateLabel,
+        plan_title: entry.planTitle,
+        note: entry.note || ''
+      });
+      if (error) console.warn('howdee_history error:', error.message);
+    }
+
+    async function pullFromCloud() {
+      if (!sb) {
+        updateSyncBadge(false);
+        return;
+      }
+      updateSyncBadge(true);
+      await syncUserToCloud();
+
+      const { data: me } = await sb
+        .from('howdee_users')
+        .select('*')
+        .eq('code', state.profile.code)
+        .maybeSingle();
+
+      if (me) {
+        state.profile.name = me.name || state.profile.name;
+        state.profile.avatar = me.avatar || state.profile.avatar;
+        if (Array.isArray(me.slots)) state.slots = me.slots;
+        if (Array.isArray(me.moods)) state.moods = me.moods;
+      }
+
+      const { data: rels } = await sb
+        .from('howdee_friendships')
+        .select('friend_code, nickname')
+        .eq('owner_code', state.profile.code);
+
+      if (rels && rels.length) {
+        const codes = rels.map(r => r.friend_code);
+        const { data: users } = await sb
+          .from('howdee_users')
+          .select('code, name, avatar')
+          .in('code', codes);
+
+        const userMap = new Map((users || []).map(u => [u.code, u]));
+        const cloudFriends = rels.map(r => {
+          const u = userMap.get(r.friend_code);
+          return {
+            code: r.friend_code,
+            name: r.nickname || u?.name || `ともだち(${r.friend_code})`,
+            avatar: u?.avatar || '🌼'
+          };
+        });
+        state.friends = sanitizeFriends([...state.friends, ...cloudFriends]);
+      }
+
+      const { data: hist } = await sb
+        .from('howdee_history')
+        .select('*')
+        .eq('owner_code', state.profile.code)
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      if (hist && hist.length) {
+        state.history = hist.map(h => ({
+          id: h.id,
+          friendCode: h.friend_code,
+          friendName: h.friend_name,
+          avatar: h.avatar || '🌼',
+          dateLabel: h.date_label,
+          planTitle: h.plan_title,
+          note: h.note || ''
+        }));
+      }
+
+      saveLocalState();
+      renderHeader();
+      renderView();
+    }
+
+    function subscribeRealtime() {
+      if (!sb) return;
+      sb.channel('howdee-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'howdee_history' }, () => pullFromCloud())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'howdee_friendships' }, () => pullFromCloud())
+        .subscribe();
+    }
+
+    // =========================================================
+    // 4. 招待URLの受け取り（名前引き継ぎ＆既存コード更新）
+    // =========================================================
+    function consumeInviteParam() {
+      const params = new URLSearchParams(window.location.search);
+      const invCode = (params.get('invite') || '').trim().toUpperCase();
+      if (!invCode || invCode === state.profile.code) return;
+
+      const invName = decodeURIComponent(params.get('name') || '').trim();
+      const invAvatar = decodeURIComponent(params.get('avatar') || '').trim() || '🌼';
+
+      const idx = state.friends.findIndex(f => f.code === invCode);
+      const nextFriend = {
+        code: invCode,
+        name: invName || (idx >= 0 ? state.friends[idx].name : `ともだち(${invCode})`),
+        avatar: invAvatar
+      };
+
+      if (idx >= 0) state.friends[idx] = nextFriend;
+      else state.friends.push(nextFriend);
+
+      saveLocalState();
+      syncFriendshipToCloud(nextFriend);
+      showToast(`${nextFriend.name} さんとつながりました！`);
+
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
+    function buildInviteUrl() {
+      const base = window.location.origin + window.location.pathname;
+      const q = new URLSearchParams({
+        invite: state.profile.code,
+        name: state.profile.name,
+        avatar: state.profile.avatar
+      });
+      return `${base}?${q.toString()}`;
+    }
+
+    // =========================================================
+    // 5. UI描画（プロフィール入力は再描画で潰さない）
+    // =========================================================
+    function renderHeader() {
+      document.getElementById('myCodeLabel').textContent = `CODE: ${state.profile.code}`;
+      document.getElementById('headerAvatar').textContent = state.profile.avatar;
+      document.getElementById('headerName').textContent = state.profile.name;
+    }
+
+    function renderAvatarPicker() {
+      const picker = document.getElementById('avatarPicker');
+      picker.innerHTML = '';
+      AVATARS.forEach(av => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'avatar-opt' + (av === profileAvatarDraft ? ' active' : '');
+        btn.textContent = av;
+        btn.addEventListener('click', () => {
+          const input = document.getElementById('profileNameInput');
+          profileNameDraft = input.value;
+          profileAvatarDraft = av;
+          renderAvatarPicker();
+        });
+        picker.appendChild(btn);
+      });
+    }
+
+    function openProfileModal() {
+      profileNameDraft = state.profile.name;
+      profileAvatarDraft = state.profile.avatar;
+      const input = document.getElementById('profileNameInput');
+      input.value = profileNameDraft;
+      renderAvatarPicker();
+      document.getElementById('profileModal').classList.add('open');
+      input.focus();
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.remove('open');
+    }
+
+    function renderView() {
+      const container = document.getElementById('viewContainer');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+
+      if (state.activeTab === 'schedule') renderScheduleView(container);
+      if (state.activeTab === 'friends') renderFriendsView(container);
+      if (state.activeTab === 'match') renderMatchView(container);
+      if (state.activeTab === 'history') renderHistoryView(container);
+    }
+
+    function getSlotsForDate(dateKey) {
+      return state.slots
+        .filter(s => s.startsWith(dateKey + '|'))
+        .map(s => s.split('|')[1]);
+    }
+
+    function renderScheduleView(container) {
+      const y = state.calendarYear;
+      const m = state.calendarMonth;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const selectedTimes = getSlotsForDate(state.selectedDate);
+
+      container.innerHTML = `
+        <section class="card">
+          <div class="cal-header">
+            <button class="btn small secondary" id="prevMonthBtn" type="button">◀ 前月</button>
+            <h2 class="card-title" style="margin:0;">${y}年${m + 1}月 カレンダー</h2>
+            <button class="btn small secondary" id="nextMonthBtn" type="button">翌月 ▶</button>
+          </div>
+          <div class="dow-grid">
+            ${['日','月','火','水','木','金','土'].map(d => `<div class="dow-cell">${d}</div>`).join('')}
+          </div>
+          <div class="calendar-grid" id="calGrid"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">時間帯を選択（${state.selectedDate}）</h2>
+          <p class="muted" style="margin:0 0 8px;">選んだ日の空いている時間帯をタップして保存します。</p>
+          <div class="mood-row" id="timeSlotRow"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">いまの温度感</h2>
+          <div class="mood-row" id="moodRow"></div>
+        </section>
+      `;
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        const d = new Date(y, m - 1, 1);
+        state.calendarYear = d.getFullYear();
+        state.calendarMonth = d.getMonth();
+        saveLocalState();
+        renderView();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        const d = new Date(y, m + 1, 1);
+        state.calendarYear = d.getFullYear();
+        state.calendarMonth = d.getMonth();
+        saveLocalState();
+        renderView();
+      });
+
+      const calGrid = document.getElementById('calGrid');
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day-cell empty';
+        calGrid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const times = getSlotsForDate(key);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'day-cell' +
+          (times.length ? ' has-slot' : '') +
+          (key === state.selectedDate ? ' focused' : '');
+        btn.innerHTML = `
+          <span>${day}</span>
+          ${times.length ? `<span class="slot-dot">${times.join('/')}</span>` : ''}
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedDate = key;
+          saveLocalState();
+          renderView();
+        });
+        calGrid.appendChild(btn);
+      }
+
+      const timeRow = document.getElementById('timeSlotRow');
+      TIME_SLOTS.forEach(t => {
+        const token = `${state.selectedDate}|${t}`;
+        const active = selectedTimes.includes(t);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip' + (active ? ' active' : '');
+        chip.textContent = t;
+        chip.addEventListener('click', () => {
+          if (active) state.slots = state.slots.filter(x => x !== token);
+          else state.slots.push(token);
+          saveLocalState();
+          syncUserToCloud();
+          renderView();
+        });
+        timeRow.appendChild(chip);
+      });
+
+      const moodRow = document.getElementById('moodRow');
+      MOODS.forEach(mTag => {
+        const active = state.moods.includes(mTag);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip' + (active ? ' active' : '');
+        chip.textContent = mTag;
+        chip.addEventListener('click', () => {
+          if (active) state.moods = state.moods.filter(x => x !== mTag);
+          else state.moods.push(mTag);
+          saveLocalState();
+          syncUserToCloud();
+          renderView();
+        });
+        moodRow.appendChild(chip);
+      });
+    }
+
+    function renderFriendsView(container) {
+      const friends = sanitizeFriends(state.friends);
+      container.innerHTML = `
+        <section class="card">
+          <h2 class="card-title">招待リンクを共有</h2>
+          <p class="muted">あなたの登録名（<strong>${state.profile.name}</strong>）付きリンクを送れます。</p>
+          <div class="row">
+            <button class="btn" id="copyInviteBtn" type="button">招待リンクをコピー</button>
+          </div>
+        </section>
+        <section class="card">
+          <h2 class="card-title">招待コードで追加</h2>
+          <div class="row">
+            <input id="friendCodeInput" type="text" maxlength="8" placeholder="例：A1B2C3" />
+            <input id="friendNameInput" type="text" maxlength="20" placeholder="相手の名前（任意）" />
+            <button class="btn" id="addFriendBtn" type="button">追加</button>
+          </div>
+        </section>
+        <section class="card">
+          <h2 class="card-title">ともだち一覧（${friends.length}人）</h2>
+          <div id="friendList"></div>
+        </section>
+      `;
+
+      document.getElementById('copyInviteBtn').addEventListener('click', async () => {
+        const url = buildInviteUrl();
+        try { await navigator.clipboard.writeText(url); } catch {}
+        showToast('招待リンクをコピーしました');
+      });
+
+      document.getElementById('addFriendBtn').addEventListener('click', async () => {
+        const code = document.getElementById('friendCodeInput').value.trim().toUpperCase();
+        const customName = document.getElementById('friendNameInput').value.trim();
+        if (!code || code === state.profile.code) {
+          showToast('正しい招待コードを入力してください');
+          return;
+        }
+        let cloudName = '';
+        let cloudAvatar = '🌼';
+        if (sb) {
+          const { data } = await sb.from('howdee_users').select('name, avatar').eq('code', code).maybeSingle();
+          if (data) {
+            cloudName = data.name || '';
+            cloudAvatar = data.avatar || '🌼';
+          }
+        }
+        const friend = {
+          code,
+          name: customName || cloudName || `ともだち(${code})`,
+          avatar: cloudAvatar
+        };
+        const idx = state.friends.findIndex(f => f.code === code);
+        if (idx >= 0) state.friends[idx] = friend;
+        else state.friends.push(friend);
+        saveLocalState();
+        await syncFriendshipToCloud(friend);
+        showToast(`${friend.name} さんを追加しました`);
+        renderView();
+      });
+
+      const listEl = document.getElementById('friendList');
+      if (!friends.length) {
+        listEl.innerHTML = '<p class="muted">まだともだちはいません。招待リンクから追加しましょう。</p>';
+        return;
+      }
+
+      friends.forEach(f => {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `
+          <div><strong>${f.avatar} ${f.name}</strong> <span class="muted">(${f.code})</span></div>
+          <div class="row">
+            <button class="btn small secondary rename-btn" type="button">名前変更</button>
+            <button class="btn small secondary remove-btn" type="button">削除</button>
+          </div>
+        `;
+        item.querySelector('.rename-btn').addEventListener('click', async () => {
+          const nextName = prompt('新しい表示名を入力してください', f.name);
+          if (!nextName || !nextName.trim()) return;
+          f.name = nextName.trim();
+          saveLocalState();
+          await syncFriendshipToCloud(f);
+          showToast('表示名を更新しました');
+          renderView();
+        });
+        item.querySelector('.remove-btn').addEventListener('click', async () => {
+          state.friends = state.friends.filter(x => x.code !== f.code);
+          saveLocalState();
+          if (sb) {
+            await sb.from('howdee_friendships')
+              .delete()
+              .eq('owner_code', state.profile.code)
+              .eq('friend_code', f.code);
+          }
+          showToast('ともだちを削除しました（おもいで履歴は残ります）');
+          renderView();
+        });
+        listEl.appendChild(item);
+      });
+    }
+
+    function renderMatchView(container) {
+      const friends = sanitizeFriends(state.friends);
+      const slotLabel = state.slots[0] ? state.slots[0].replace('|', ' ') : `${state.selectedDate} 午後`;
+      container.innerHTML = `
+        <section class="card">
+          <h2 class="card-title">仮マッチ・候補一覧</h2>
+          <p class="muted">「マッチする」を押すと成立して、おもいで履歴にも記録されます。</p>
+          <div id="matchTargets"></div>
+        </section>
+      `;
+      const box = document.getElementById('matchTargets');
+      if (!friends.length) {
+        box.innerHTML = '<p class="muted">先に「ともだち」タブから相手を追加してください。</p>';
+        return;
+      }
+      friends.forEach(f => {
+        const isMatched = state.matches.some(m => m.friendCode === f.code && m.status === 'matched');
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `
+          <div>
+            <strong>${f.avatar} ${f.name}</strong>
+            ${isMatched ? '<span class="badge-matched">マッチ成立</span>' : ''}
+            <div class="muted">候補枠：${slotLabel} / ${state.moods[0] || 'カフェしたい'}</div>
+          </div>
+          <div class="row">
+            <button class="btn small match-btn" type="button">${isMatched ? '再マッチする' : 'マッチする'}</button>
+          </div>
+        `;
+        item.querySelector('.match-btn').addEventListener('click', async () => {
+          state.matches = state.matches.filter(m => m.friendCode !== f.code);
+          state.matches.unshift({ friendCode: f.code, slotLabel, status: 'matched' });
+          const entry = {
+            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+            friendCode: f.code,
+            friendName: f.name,
+            avatar: f.avatar,
+            dateLabel: slotLabel,
+            planTitle: state.moods[0] || 'おでかけプラン',
+            note: 'Howdeeでマッチ成立'
+          };
+          state.history.unshift(entry);
+          saveLocalState();
+          await syncHistoryToCloud(entry);
+          showToast(`${f.name} さんとマッチしました！`);
+          renderView();
+        });
+        box.appendChild(item);
+      });
+    }
+
+    function renderHistoryView(container) {
+      container.innerHTML = `
+        <section class="card">
+          <h2 class="card-title">おもいで履歴（${state.history.length}件）</h2>
+          <div id="historyList"></div>
+        </section>
+      `;
+      const list = document.getElementById('historyList');
+      if (!state.history.length) {
+        list.innerHTML = '<p class="muted">まだ履歴はありません。</p>';
+        return;
+      }
+      state.history.forEach(h => {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `
+          <div>
+            <div><strong>${h.avatar} ${h.friendName}</strong> — ${h.planTitle}</div>
+            <div class="muted">${h.dateLabel}${h.note ? ` / ${h.note}` : ''}</div>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // =========================================================
+    // 6. イベント初期化
+    // =========================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        saveLocalState();
+        renderView();
+      });
+    });
+
+    document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
+    document.getElementById('closeProfileBtn').addEventListener('click', closeProfileModal);
+    document.getElementById('profileModal').addEventListener('click', e => {
+      if (e.target.id === 'profileModal') closeProfileModal();
+    });
+
+    document.getElementById('profileNameInput').addEventListener('input', e => {
+      profileNameDraft = e.target.value;
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      const nextName = document.getElementById('profileNameInput').value.trim() || 'ゲスト';
+      state.profile.name = nextName;
+      state.profile.avatar = profileAvatarDraft || '🌼';
+      saveLocalState();
+      renderHeader();
+      closeProfileModal();
+      await syncUserToCloud();
+      showToast('プロフィールを保存しました');
+    });
+
+    // 起動シーケンス
+    state.friends = sanitizeFriends(state.friends);
+    saveLocalState();
+    renderHeader();
+    consumeInviteParam();
+    renderView();
+    pullFromCloud();
+    subscribeRealtime();
+  </script>
+</body>
+</html>
